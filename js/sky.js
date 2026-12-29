@@ -47,7 +47,7 @@ export class Sky {
           float tw=.6+.4*sin(uTime*(1.+r*3.)+r*900.);
           c+=uStars*vec3(.85,.92,1.)*exp(-dot(f,f)*70.)*tw*smoothstep(.2,.6,h)*(r-.962)*(r-.962)*560.; }
         if(uMoon.w>0.){ vec2 m=vec2((q.x-.5)*uAsp,q.y)-uMoon.xy; float d=length(m)/uMoon.z; // the moon, with its grey seas
-          if(d<1.02){ vec2 k=m/uMoon.z; float sea=smoothstep(.42,.70,fbm(k*1.6+vec2(3.1,7.7))); c=mix(c,mix(vec3(1.,.92,.78),vec3(.62,.60,.62),sea*.8)*(.86+.14*vnoise(k*9.))*(1.-.30*d*d)*uMoon.w,1.-smoothstep(.965,1.01,d)); }
+          if(d<1.02){ vec2 k=m/uMoon.z; float sea=smoothstep(.42,.70,fbm(k*1.6+vec2(3.1,7.7))); c=mix(c,mix(vec3(1.,.92,.78),vec3(.62,.60,.62),sea*.8)*(.86+.14*vnoise(k*9.))*(1.-.30*d*d)*uMoon.w,(1.-smoothstep(.965,1.01,d))*smoothstep(0.,.045,uMoon.w)); }
           c+=vec3(.55,.50,.46)*uMoon.w*(.10*exp(-max(d-1.,0.)*2.6)+.035*exp(-max(d-1.,0.)*.55))*step(1.,d+.02); }
         return c;
       }

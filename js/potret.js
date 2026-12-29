@@ -1,8 +1,8 @@
 // The show for one picture: rockets, the shell that opens into your faces, a wave of colour, the words, the faces once more, and gold rain.
 // The same plan runs on the page (live) and in the video maker (picture and sound worked out apart from each other).
-import { Show, SCALE, BEAT, BAR } from './show.js';
+import { Show, BEAT, BAR } from './show.js';
 import { C } from './fireworks.js';
-import { GAYA } from './percik.js';
+import { GAYA, kotak, bingkai } from './percik.js';
 import { tulisan } from './wajah.js';
 import { LAGU } from './lagu.js';
 import { malamTahunBaru, zonaSini } from './jam.js';
@@ -10,13 +10,7 @@ import { malamTahunBaru, zonaSini } from './jam.js';
 const terang = (c) => { const m = Math.max(...c); return c.map((v) => v / m); };
 export const BUKA = 1.2; // seconds until the shell opens
 export const LAMA = BUKA + BAR * 7 + 3.4; // the whole show
-export const kotak = (W, aspek) => { const h = Math.min(51, W * 0.95 / aspek); return [0, 46.5, h * aspek, h]; };
-const RONA = { emas: [1, 0.78, 0.42], asli: [1, 0.85, 0.72], rame: [0.75, 0.9, 1] };
-
-// a film that runs to its end and back again, so it never jumps
-export function bingkai(film, fps, t) {
-  const n = film.length; if (n < 2) return [film[0], film[0], 0]; const L = (n - 1) * 2, q = ((t * fps) % L + L) % L, i = Math.floor(q), at = (j) => film[j % L < n ? j % L : L - (j % L)]; return [at(i), at(i + 1), q - i];
-}
+export { kotak, bingkai };
 
 // what stands in the sky: "HAPPY NEW YEAR 2027" becomes a few short lines
 export function barisan(teks, lebar) {
@@ -32,37 +26,25 @@ export class Potret extends Show {
   constructor(sky, sound, { film, fps = 12, gaya = 'emas', teks = '', musik = null, sampul = false }) {
     super(sky, sound, { pal: 'rame', musik, seed: 21 }); Object.assign(this, { film, fps, gaya, teks, sampul, aspek: film[0].aspek, p: sky.percik });
   }
-  get k() { return kotak(this.sky.unitsW, this.aspek); }
-  // at the sides and low, never through a face
-  pinggir(t, i, size = 0.5, vol = 0.4) {
-    const W = this.sky.unitsW, [, cy, w] = this.k, s = i % 2 ? 1 : -1, luang = W / 2 - w / 2 > 15, type = ['peony', 'mum', 'ring', 'crackle', 'palm', 'mum'][i % 6];
-    if (luang) this.shell(t, type, s * (w / 2 + (W / 2 - w / 2) * (0.35 + 0.3 * this.R())), cy + (this.R() - 0.4) * 26, this.col(), this.col(), size + 0.35, { rise: 0.9, vol }); else this.shell(t, type, s * W * (0.24 + this.R() * 0.14), 11.5 + this.R() * 5, this.col(), this.col(), size, { rise: 0.6, vol });
-  }
 
   plan(t0) {
     this.t0 = t0; this.ev = []; this.i = 0; this.live = true;
-    const { p, sound: S } = this, [cx, cy, w, h] = this.k, W = this.sky.unitsW, B = BUKA, g = GAYA[this.gaya], awal = this.gaya === 'emas' ? GAYA.emas : GAYA.emas, rona = RONA[this.gaya], baris = barisan(this.teks, 1.15), kata = baris.length > 0;
-    const asal = [[-0.2, 0.16], [0.22, 0.1], [-0.12, -0.2], [0.17, -0.16]].map(([x, y], i) => [cx + x * w, cy + y * h, [0, 0.1, 0.2, 0.28][i]]);
+    const { p, sound: S } = this, [cx, cy, w, h] = this.k, W = this.sky.unitsW, B = BUKA, g = GAYA[this.gaya], rona = this.rona, baris = barisan(this.teks, 1.15), kata = baris.length > 0;
 
     if (this.sampul) this.add(0, () => { p.kosong(); p.tempatkan(this.k); p.gaya = [g, g]; p.on = true; }); // a video shows its best picture first, for the little preview in a chat, and lets it fade
 
     // four rockets, one shell
-    asal.forEach(([x, y, d], i) => this.add(0.02 + d * 0.6, (T) => { const at = this.t0 + B + d; this.fw.rocket(x * 0.6 + (i - 1.5) * 3, x, y, at, at - T, [C.gold, C.pink, C.sky, C.lemon][i], 0.9); S.launch(T, at - T, { pan: this.pan(x), vol: 0.24, whistle: i % 2 ? 0 : 0.9 }); }));
-    this.add(0.05, (T) => S.riser(T, B - 0.05, 0.2));
-    this.add(B, (T) => { p.kosong(); p.tempatkan(this.k); p.gaya = [awal, awal]; Object.assign(p, { lahir: T, asal: asal.map((a) => a.slice()), on: true }); S.boom(T, { size: 1.9, vol: 0.95 }); S.crackle(T + 0.35, { vol: 0.3, long: true }); S.sizzle(T + 0.2, 4, { vol: 0.09 }); this.sky.shake(1.5, T); });
-    asal.forEach(([x, y, d], i) => this.add(B + d, (T) => { this.fw.flash(x, y, [C.gold, C.pink, C.sky, C.lemon][i], 0.8, T, i ? 0.6 : 1.15); this.sky.smoke(x, y, h * 0.42, 0.2, T + 0.15); if (i) S.boom(T, { size: 0.9, pan: this.pan(x) * 1.4, vol: 0.42 }); }));
-    this.fans(B, C.gold, 0.14, 0.34);
+    this.mukaBuka(B, BUKA);
 
     // the music runs in whole bars from the shell to the last boom
     const lagu = musimTahunBaru() ? 'auld' : 'nyala'; if (this.musik) this.add(B, (T) => this.musik.play(lagu, { at: T, until: this.t0 + B + BAR * 7, vol: 0.95, level: (t) => { const s = t - this.t0 - B; return s < BAR * 0.9 ? 1 : 2; } }));
     this.chord(B, 'Dhi', 1, 0.1, 1800, true);
 
     // light on the water and the city while it hangs there
-    const lampu = (a, b, c, kuat = 0.15) => { for (let s = a; s < b; s += 0.4) this.add(s, (T) => this.sky.light(cx, cy, c, kuat, T, 0.42)); };
+    const lampu = (...a) => this.mukaLampu(...a), sapu = (...a) => this.mukaSapu(...a);
     lampu(B + 0.6, B + BAR * 4, rona); lampu(B + BAR * 4, B + BAR * 6, kata ? [1, 0.62, 0.42] : rona, 0.17); lampu(B + BAR * 6, B + BAR * 7, rona);
 
     // a wave of light goes over it, and the colours of the chosen style come out
-    const sapu = (t, ke, up) => { this.add(t, (T) => { p.warnai(T, ke, 1.15); S.sizzle(T, 1.5, { vol: 0.08 }); for (let i = 0; i < 9; i++) S.bell(T + i * 0.085, SCALE[up + i], { vol: 0.1, pan: -0.7 + i * 0.17, dur: 1.6 }); }, 0); this.add(t + 1.95, () => p.sampai(), 0); };
     sapu(B + BAR * 1.5, g, 5);
 
     // small shells on the beat, low and at the sides
@@ -83,7 +65,7 @@ export class Potret extends Show {
 
     // the last word: everything lets go
     const Z = B + BAR * 7;
-    this.add(Z, (T) => { p.jatuh = T; S.boom(T, { size: 2, vol: 0.95 }); S.crackle(T + 0.5, { vol: 0.36, long: true }); S.sizzle(T + 0.2, 3.2, { vol: 0.2 }); this.sky.shake(1.6, T); this.fw.flash(cx, cy, C.gold, 1.3, T, 1.3); this.sky.smoke(cx, cy, h * 0.6, 0.45, T + 0.1); }, 0);
+    this.mukaJatuh(Z);
     this.chord(Z, 'Dhi', 1.2, 0.15, 2000, true); this.fans(Z, C.gold, 0.16, 0.4);
     for (const [x, y, d, s] of [[-0.3, 54, 0.05, 0.95], [0.3, 58, 0.16, 0.95]]) this.shell(Z + d, 'willow', this.X(x * 2), y, C.gold, C.amber, s, { quiet: true, vol: 0.5 });
     this.add(LAMA, () => { this.live = false; this.onEnd?.(); }, 0);

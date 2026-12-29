@@ -5,15 +5,15 @@ Fireworks and firecrackers, on your phone. Four small web toys, in casual Indone
 **Play: https://panambang.github.io/nyala/**
 
 - **Foto jadi kembang api**: take a photo together and your faces appear in the sky, drawn by 20,000 sparks. The page then makes a short MP4 to share.
-- **Kembang api nama**: write a name and a wish, send the link, and both burst over the city as fireworks.
+- **Kembang api nama**: write a name and a wish, add a photo if you like, send the link, and all of it bursts over the city as fireworks.
 - **Hitung mundur bareng**: everyone who opens the link sees the same countdown, and all phones go off at the same moment. Put up to six phones side by side and they become one long sky.
 - **Siapa meledak?**: everyone puts a finger on one phone, the fuses burn, and one of them goes off.
 
 Plain JavaScript, no framework and no build step. The sky and the particles are drawn with WebGL2, and every sound and song is made in the browser with Web Audio: there are no audio files. After the first visit it also works offline.
 
-A gift lives only in its own link, after the `#`, so it is never sent to a server.
+The names and the wish of a gift live only in its own link, after the `#`, so they are never sent to a server. A photo is too big for a link: the small spark picture made from it is encrypted on the phone (AES-GCM), kept online for 30 days, and the key travels only in the link, after the `#`. Anyone who has the link can open the gift.
 
-Photos and videos stay on the phone too: the picture is read in the browser, and the video is encoded there with WebCodecs. Browsers without it film the page while the show plays.
+Photos and videos made on the photo page stay on the phone: the picture is read in the browser, and the video is encoded there with WebCodecs. Browsers without it film the page while the show plays.
 
 The countdown needs no server of its own: each phone works out the exact time from the `Date` header of this site's own answers, and the whole show is a function of that time.
 

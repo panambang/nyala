@@ -4,6 +4,8 @@ import { C } from './fireworks.js';
 import { Sound, buzz } from './audio.js';
 import { Musik } from './lagu.js';
 import { decode, encode, normal } from './payload.js';
+import { Percik, GAYA, bingkai } from './percik.js';
+import { ambil } from './titip.js';
 import { start, soundButton, pauseWhenHidden, stayAwake, sorry, calm } from './loop.js';
 
 const $ = (id) => document.getElementById(id);
@@ -37,7 +39,9 @@ if (natal) { sky.season(true); sky.natal.on = Infinity; } // dark until the firs
 soundButton($('suara'), sound); pauseWhenHidden(sound);
 if (calm) { const f = sky.light.bind(sky); sky.light = (x, y, c, p, t, tau) => f(x, y, c, p * 0.45, t, tau * 1.5); sky.shake = () => {}; }
 
-const make = () => new Show(sky, sound, {
+// ---- the photo, if there is one: fetched while the rocket waits ----
+let foto = null, fotoGagal = '', fotoSiap = !gift.foto; const fotoJanji = gift.foto && ambil(gift.foto).then((f) => { sky.percik = new Percik(sky); foto = f; }).catch((e) => { console.error(e); fotoGagal = e.message === 'hilang' ? 'Tadinya ada fotonya juga, tapi udah kehapus. Foto cuma disimpan 30 hari.' : 'Ada fotonya juga, tapi nggak kebuka. Cek internet, terus muat ulang halamannya.'; }).finally(() => { fotoSiap = true; });
+const make = () => new Show(sky, sound, { foto, onFoto: () => { $('bacakan').textContent = gift.from ? `Foto dari ${gift.from} muncul di langit.` : 'Fotonya muncul di langit.'; },
   name: gift.to, occ: gift.occ, pal: gift.pal, msg: gift.msg, from: gift.from, song: gift.song, musik,
   onMessage: (on) => { if (on) $('bacakan').textContent = gift.msg + (gift.from ? ' Dari ' + gift.from : ''); }, onEnd: finish, // for people who listen to the page
 });
@@ -76,6 +80,7 @@ let hiss;
 $('sulut').addEventListener('click', async () => {
   if (state !== 'tunggu') return;
   state = 'siap'; await sound.unlock(); sound.started = true; stayAwake();
+  if (!fotoSiap) { $('sulut').lastChild.textContent = 'Bentar, disiapin…'; await Promise.race([fotoJanji, new Promise((r) => setTimeout(r, 9000))]); } if (foto) show = make(); // slow signal: the photo may take a moment, but never forever
   $('kado').classList.add('nyala');
   sound.strike(sound.t + 0.02, 0.55); sound.night(0.045);
   hiss = sound.fuse(sound.t + 0.1, 0.34);
@@ -102,7 +107,7 @@ function flight(now) { // the paper rocket flies away from us and becomes the fi
 
 let quietAt = 1.5, santaAt = 2.5;
 function santa(now) { // he keeps passing while nothing else is going on
-  if (!natal) return; const end = state === 'habis', low = !!sky.natal.place;
+  if (!natal || (foto && state === 'habis')) return; const end = state === 'habis', low = !!sky.natal.place;
   if (now < santaAt) return; santaAt = now + 17;
   sky.natal.fly(now, { dur: 10, y: low ? 42 : 65, rise: low ? 3 : 4, size: end ? 1 : 0.92 }); if (sound.started) for (let i = 0; i < 22; i++) sound.jingles(sound.t + 1 + i * 0.36, 0.05 * Math.sin(((i + 1) / 23) * 3.1416), -0.8 + (i / 22) * 1.6);
 }
@@ -110,16 +115,24 @@ function idle(now) { // someone far away is already celebrating
   santa(now);
   if (now < quietAt) return;
   quietAt = now + 2.2 + Math.random() * 3;
-  const x = (Math.random() - 0.5) * sky.unitsW * 0.9, end = state === 'habis', y = end ? 38 + Math.random() * 26 : 13 + Math.random() * 12, col = C[['gold', 'pink', 'sky', 'lime', 'coral'][Math.floor(Math.random() * 5)]];
-  show.fw.quality = 0.6; show.fw.burst(['peony', 'willow', 'mum'][Math.floor(Math.random() * 3)], x, y, now + 0.05, col, C.gold, (end ? 7 : 4) + Math.random() * 2.5); show.fw.quality = 1;
+  const end = state === 'habis', muka = end && sky.percik?.on, x = muka ? (Math.random() < 0.5 ? -1 : 1) * sky.unitsW * (0.36 + Math.random() * 0.1) : (Math.random() - 0.5) * sky.unitsW * 0.9, y = muka ? 30 + Math.random() * 14 : end ? 38 + Math.random() * 26 : 13 + Math.random() * 12, // around the faces, not through them
+    col = C[['gold', 'pink', 'sky', 'lime', 'coral'][Math.floor(Math.random() * 5)]];
+  show.fw.quality = 0.6; show.fw.burst(['peony', 'willow', 'mum'][Math.floor(Math.random() * 3)], x, y, now + 0.05, col, C.gold, (end && !muka ? 7 : 4) + Math.random() * 2.5); show.fw.quality = 1;
 }
 
+let hemat = false;
+function mukaAkhir() { // the faces stay, above the last words
+  const p = sky.percik, a = foto.film[0].aspek, [, bawah] = sky.fromClient(0, $('habis').offsetTop + $('penutup').offsetTop - 8), [, atas] = sky.fromClient(0, Math.max(14, innerHeight * 0.03)), h = Math.min(atas - bawah, sky.unitsW * 0.9 / a, 51); if (h < 20) { p.on = false; return null; }
+  const k = [0, (atas + bawah) / 2, h * a, h]; p.tempatkan(k); return k;
+}
 function finish() {
+  if (fotoGagal) $('hint').textContent = fotoGagal;
   state = 'habis'; quietAt = clock.now() + 1.2; santaAt = clock.now() + 4; $('habis').hidden = false; hiss = null;
   musik.play(gift.song, { at: clock.now() + 1.6, level: 0, vol: 0.62 }); // the song goes on softly, like a music box
+  if (foto) { const p = sky.percik, t = clock.now() + 0.9; p.kosong(); const k = mukaAkhir(); if (k) { const [, cy, w, h] = k; p.gaya = [GAYA[foto.gaya], GAYA[foto.gaya]]; if (natal) sky.natal.want = 0; Object.assign(p, { lahir: t, asal: [[-0.2, 0.12, 0], [0.22, 0.1, 0.1], [-0.12, -0.2, 0.2], [0.17, -0.16, 0.28]].map(([x, y, d]) => [x * w, cy + y * h, d]), on: true }); show.fw.flash(0, cy, C.gold, 0.6, t, 1); } }
 }
 $('ulang').addEventListener('click', async () => {
-  await sound.unlock(); $('habis').hidden = true; musik.stop(); sky.clear(); bits = []; show = make(); state = 'main'; show.plan(clock.now() + 0.5);
+  await sound.unlock(); $('habis').hidden = true; musik.stop(); sky.clear(); sky.percik?.kosong(); bits = []; show = make(); state = 'main'; show.plan(clock.now() + 0.5);
 });
 $('langit').addEventListener('pointerdown', (e) => {
   if (state !== 'main' && state !== 'habis') return;
@@ -140,9 +153,10 @@ function frame(now, dt) {
   if (state === 'terbang') flight(now);
   if (state !== 'main' && state !== 'habis') drawBits(dt, glow); else if (bits.length) drawBits(dt, null);
   show.update(now); musik.tick(now); if (natal) { sky.natal.beat = musik.lampu(now); sky.natal.place = state === 'tunggu' && innerWidth < innerHeight ? [-sky.unitsW * 0.32, 43] : null; } // the moon waits beside the rocket, not behind the title
-  show.sparkler(now);
-  sky.render(now, { exposure: 1.3 });
+  show.sparkler(now); const p = sky.percik;
+  if (p && !hemat && show.live && now > show.t0 + show.mukaAt - 2.6) { hemat = true; if (sky.stage.scale < 0.6) p.hemat(12000); } // a phone that had to make the picture smaller gets fewer, bigger sparks
+  sky.render(now, { exposure: 1.3 + (calm ? 0 : show.silau(now)) });
 }
 const dash = (left) => { let s = '', d = 0; while (d < left) { s += '3 5 '; d += 8; } return s + '0 9999'; };
 
-start({ sky, sound, clock, frame, onResize: (f) => { sky.resize(f); sizeP(); fit(); }, extra: { get show() { return show; }, get state() { return state; } } });
+start({ sky, sound, clock, frame, onResize: (f) => { sky.resize(f); sizeP(); fit(); if (foto && state === 'habis') mukaAkhir(); }, extra: { get show() { return show; }, get foto() { return foto; }, fotoJanji, finish, get state() { return state; } } });

@@ -9,9 +9,10 @@ import { teman } from './contoh.js';
 import { Potret, LAMA, bingkai, kotak, barisan, musimTahunBaru } from './potret.js';
 import { bisa, bikinVideo, kanvas, rekaman } from './video.js';
 import { siapkanBunyi } from './pesta.js';
+import { kemas, taruh } from './titip.js';
 import { start, soundButton, pauseWhenHidden, stayAwake, bangunkan, sorry, calm } from './loop.js';
 
-const $ = (id) => document.getElementById(id), kam = $('kam'), uji = new URLSearchParams(location.search).has('uji'), FPS = 12, BINGKAI = 30; // 2.5 seconds of movement
+const $ = (id) => document.getElementById(id), kam = $('kam'), alamatSini = new URLSearchParams(location.search), uji = alamatSini.has('uji'), ucapan = alamatSini.has('ucapan'), FPS = 12, BINGKAI = 30; // 2.5 seconds of movement
 let sky; try { sky = new Sky($('langit'), { maxPixels: 1.35e6, onLost: () => sorry('Grafiknya terhenti. Muat ulang halamannya, ya.') }); } catch (e) { console.error(e); sorry(); throw e; }
 const sound = new Sound(), clock = new Clock(sound), musik = new Musik(sound), alat = new Show(sky, sound, { pal: 'rame' }), p = sky.percik = new Percik(sky);
 soundButton($('suara'), sound); pauseWhenHidden(sound); bangunkan(sound, () => sound.night(0.03));
@@ -21,6 +22,7 @@ const situs = /github\.io$/.test(location.hostname) ? location.host + location.p
 const tahun = musimTahunBaru(), alamat = () => 'https://' + situs + (/github\.io/.test(situs) ? '.html' : '');
 let fase = '', gaya = 'emas', teks = tahun ? `HAPPY NEW YEAR ${tahun}` : '', film = [], fps = FPS, show = null, bunyi = null, bunyiAt = 0;
 const kini = () => clock.now(), nanti = (d, fn) => { const f = fase; setTimeout(() => { if (fase === f) fn(); }, d * 1000); };
+if (ucapan) { document.title = 'Foto buat ucapan | Nyala'; $('p-awal').querySelector('h1').textContent = 'Foto buat ucapan'; $('p-awal').querySelector('p').textContent = 'Muka kalian muncul di langit temanmu, habis ucapannya.'; $('pulang').href = 'kirim.html'; $('pulang').setAttribute('aria-label', 'Kembali ke ucapan'); }
 function ke(f) { fase = document.body.dataset.fase = f; document.body.classList.remove('bisa-lewat'); $('petunjuk').textContent = { kamera: 'Gerak dikit! Itu kamu, dari percikan.', atur: 'Geser dan cubit biar mukanya pas.' }[f] || ''; }
 const aba = (t, kata) => { const a = $('aba'); a.className = 'slab'; a.textContent = t; void a.offsetWidth; a.classList.toggle('kata2', !!kata); if (t) a.classList.add('main'); };
 
@@ -33,7 +35,7 @@ let ubahSelesai = 1e9;
 const c0 = document.createElement('canvas'); c0.width = c0.height = 480; const p0 = c0.getContext('2d'); let contoh = [], contohKe = 0, sapuAt = 0, urutan = 0;
 const gambarContoh = () => { teman(p0, 480, 480, contoh.length / 23); contoh.push(baca(c0, [0, 0, 480, 480], { aspek: 1 })); };
 function awal(pesan = '') {
-  tutupKamera(); show?.stop(); show = null; const n = kini(); if (!contoh.length) gambarContoh(); film = contoh; fps = 9; ke('awal'); const i = $('info-awal'); i.classList.toggle('salah', !!pesan); i.textContent = pesan || 'Fotonya tetap di HP ini, nggak dikirim ke mana pun.';
+  tutupKamera(); show?.stop(); show = null; const n = kini(); if (!contoh.length) gambarContoh(); film = contoh; fps = 9; ke('awal'); const i = $('info-awal'); i.classList.toggle('salah', !!pesan); i.textContent = pesan || (ucapan ? 'Fotonya tetap di HP ini sampai kamu bikin linknya.' : 'Fotonya tetap di HP ini, nggak dikirim ke mana pun.');
   p.kosong(); p.tempatkan(kotak(sky.unitsW, 1)); const [, cy, w, h] = p.ka; Object.assign(p, { lahir: n + 0.5, asal: [[-0.2, 0.1], [0.25, 0.12], [-0.1, -0.2], [0.15, -0.1]].map(([x, y], i) => [x * w, cy + y * h, i * 0.1]), on: true }); alat.fw.flash(0, cy, C.gold, 0.7, n + 0.5, 1); sapuAt = n + 5; urutan = 0;
 }
 
@@ -69,8 +71,9 @@ $('jepret').addEventListener('click', () => {
   nanti(2.55, () => { film = []; rekamDari = kini(); ke('rekam'); aba('Gayaaa!', true); sound.bell(sound.t, 'A5', { vol: 0.36, dur: 2.4 }); sound.bell(sound.t, 'D6', { vol: 0.2 }); buzz([30, 20, 30]); });
 });
 function selesaiRekam() { // the camera goes off before the show starts
-  aba(''); $('jepret').querySelector('.isi').style.strokeDasharray = ''; const k = $('kilat'); k.classList.remove('main'); void k.offsetWidth; if (!calm) k.classList.add('main'); sound.strike(sound.t, 0.4); buzz(40); if (baru && film.length < 2) film.push(baru); fps = FPS; tutupKamera(); nyalaLampu(false); mainkan(0.85);
+  aba(''); $('jepret').querySelector('.isi').style.strokeDasharray = ''; const k = $('kilat'); k.classList.remove('main'); void k.offsetWidth; if (!calm) k.classList.add('main'); sound.strike(sound.t, 0.4); buzz(40); if (baru && film.length < 2) film.push(baru); fps = FPS; tutupKamera(); nyalaLampu(false); lanjut(0.85);
 }
+const lanjut = (tunda) => (ucapan ? tampilkan(tunda) : mainkan(tunda));
 
 // ---- a photo from the gallery ----
 let kerja = null; document.querySelectorAll('[data-galeri]').forEach((b) => b.addEventListener('click', () => $('berkas').click()));
@@ -84,7 +87,7 @@ async function pakaiFoto(berkas) {
 }
 function bacaFoto() { baru = baca(foto, potong(foto.width, foto.height, foto.aspek), { aspek: foto.aspek }); lalu = baru; }
 $('nyalain').addEventListener('click', () => { // a photo cannot move, so the camera does: a slow, small circle
-  const z = { ...bidik }; film = []; for (let i = 0; i < 12; i++) { const a = (i / 11) * 3.1416, r = 0.012 / z.z; bidik = { x: z.x + Math.cos(a) * r, y: z.y + Math.sin(a) * r, z: z.z * (1.03 + 0.022 * Math.sin(a)) }; film.push(baca(foto, potong(foto.width, foto.height, foto.aspek), { aspek: foto.aspek })); } bidik = z; fps = 3.4; mainkan(0.85);
+  const z = { ...bidik }; film = []; for (let i = 0; i < 12; i++) { const a = (i / 11) * 3.1416, r = 0.012 / z.z; bidik = { x: z.x + Math.cos(a) * r, y: z.y + Math.sin(a) * r, z: z.z * (1.03 + 0.022 * Math.sin(a)) }; film.push(baca(foto, potong(foto.width, foto.height, foto.aspek), { aspek: foto.aspek })); } bidik = z; fps = 3.4; lanjut(0.85);
 });
 
 // one finger moves, two fingers zoom
@@ -97,6 +100,19 @@ $('langit').addEventListener('pointermove', (e) => {
 });
 let perluBaca = false; for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => { jari.delete(e.pointerId); cubit = 0; });
 $('langit').addEventListener('wheel', (e) => { if (fase !== 'atur' && fase !== 'kamera') return; e.preventDefault(); bidik.z = Math.min(5, Math.max(1, bidik.z * Math.exp(-e.deltaY * 0.0012))); if (fase === 'atur') perluBaca = true; }, { passive: false });
+
+// ---- for a gift: one shell to see how it looks, then back to the wish ----
+function tampilkan(tunda) {
+  const n = kini(), t = n + tunda + 0.75, k = kotak(sky.unitsW, film[0].aspek), [, cy, w, h] = k; p.jatuh = n; ke('pakai'); $('info-pakai').textContent = ''; $('pakai').disabled = false;
+  [[-0.2, 0.12], [0.22, 0.1], [-0.12, -0.2], [0.17, -0.16]].forEach(([x, y], i) => alat.fw.rocket(x * w * 0.6, x * w, cy + y * h, t + i * 0.09, 0.75, [C.gold, C.pink, C.sky, C.lemon][i], 0.9)); sound.launch(sound.t + tunda, 0.75, { vol: 0.3, whistle: 0.7 });
+  nanti(tunda + 0.75, () => { p.kosong(); p.tempatkan(k); p.gaya = [GAYA[gaya], GAYA[gaya]]; Object.assign(p, { lahir: kini(), asal: [[-0.2, 0.12, 0], [0.22, 0.1, 0.09], [-0.12, -0.2, 0.18], [0.17, -0.16, 0.27]].map(([x, y, d]) => [x * w, cy + y * h, d]), on: true }); alat.fw.flash(0, cy, C.gold, 0.9, kini(), 1.2); sound.boom(sound.t, { size: 1.6, vol: 0.85 }); sound.crackle(sound.t + 0.35, { vol: 0.26, long: true }); sky.shake(1.2, kini()); buzz([20, 30, 60]); });
+}
+async function keUcapan(tombol) { // the photo waits in this tab until a link is made
+  tombol.disabled = true; let ok = false; try { ok = taruh(await kemas({ film, fps, gaya })); } catch (e) { console.error(e); }
+  if (ok) location.href = 'kirim.html?foto'; else { tombol.disabled = false; const t = 'Fotonya nggak bisa disimpan di browser ini. Coba bukan mode penyamaran.'; if (fase === 'jadi') status(t); else $('info-pakai').textContent = t; }
+}
+$('pakai').addEventListener('click', () => keUcapan($('pakai'))); $('ke-ucapan').addEventListener('click', () => { batalVideo(); keUcapan($('ke-ucapan')); });
+$('ulang').addEventListener('click', () => (foto ? ulangFoto() : bukaKamera()));
 
 // ---- the show ----
 let rek = null, video = null, jaga = null;
@@ -168,6 +184,7 @@ function frame(now, dt) {
     cermin(now); if (baru) p.film(lalu, baru, Math.min(1, (now - baruAt) / jeda)); if (now > jauhAt) { jauhAt = now + 0.4; sky.light(0, 46, [1, 0.82, 0.55], 0.15, now, 0.42); }
     if (fase === 'rekam') { const q = Math.min(1, film.length / BINGKAI); $('jepret').querySelector('.isi').style.strokeDasharray = `${q * 100} 100`; if (film.length >= BINGKAI || now - rekamDari > BINGKAI / FPS + 1.5) selesaiRekam(); }
   } else if (fase === 'atur') { if (perluBaca) { perluBaca = false; bacaFoto(); } p.film(baru); if (now > jauhAt) { jauhAt = now + 0.4; sky.light(0, 46, [1, 0.82, 0.55], 0.15, now, 0.42); } }
+  else if (fase === 'pakai') { p.film(...bingkai(film, fps, now)); if (now > jauhAt) { jauhAt = now + 0.4; if (p.on && now > p.lahir && p.jatuh > 1e5) sky.light(0, 46, [1, 0.82, 0.55], 0.15, now, 0.42); } }
   else if (fase === 'jadi') { if (henti) return; if ((genap = !genap)) return; if (now > jauhAt) { jauhAt = now + 1 + Math.random() * 1.6; alat.fw.quality = 0.6; alat.fw.burst(['peony', 'mum', 'ring', 'willow'][Math.floor(Math.random() * 4)], (Math.random() - 0.5) * sky.unitsW * 0.9, 30 + Math.random() * 36, now + 0.05, alat.col(), alat.col(), 8 + Math.random() * 5, 0.6); alat.fw.quality = 1; } } // the graphics chip is busy with the video
   if (show?.live) { if (now > show.t0) show.jalan(now); else { show.update(now); } }
   musik.tick(now); panaskan(now); alat.sparkler(now);
@@ -176,4 +193,4 @@ function frame(now, dt) {
 function panaskan(now) { if (!sound.ok() || !['awal', 'kamera', 'atur'].includes(fase)) return; bunyi ||= siapkanBunyi(sound, false); if (bunyi.length && now > bunyiAt) { bunyi.shift()(now); bunyiAt = now + 0.1; } } // bells are worked out ahead, so nothing stutters in the show
 
 awal();
-start({ sky, sound, clock, frame, onResize: (f) => { sky.resize(f); if (fase === 'awal') p.tempatkan(kotak(sky.unitsW, 1)); else if (fase === 'kamera') p.tempatkan(kotak(sky.unitsW, aspekSini())); else if (fase === 'atur') p.tempatkan(kotak(sky.unitsW, foto.aspek)); }, extra: { get fase() { return fase; }, get show() { return show; }, get film() { return film; }, get video() { return video; }, p, awal, ke, pakaiFoto, siapkanVideo, set gaya(g) { pilihGaya(g); }, set teks(t) { teks = t; }, LAMA, barisan, tulisan } });
+start({ sky, sound, clock, frame, onResize: (f) => { sky.resize(f); if (fase === 'awal') p.tempatkan(kotak(sky.unitsW, 1)); else if (fase === 'kamera') p.tempatkan(kotak(sky.unitsW, aspekSini())); else if (fase === 'atur') p.tempatkan(kotak(sky.unitsW, foto.aspek)); else if (fase === 'pakai') p.tempatkan(kotak(sky.unitsW, film[0].aspek)); }, extra: { get fase() { return fase; }, get show() { return show; }, get film() { return film; }, get video() { return video; }, p, awal, ke, pakaiFoto, siapkanVideo, set gaya(g) { pilihGaya(g); }, set teks(t) { teks = t; }, LAMA, barisan, tulisan } });

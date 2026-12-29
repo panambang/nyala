@@ -4,8 +4,10 @@ import { rng } from './gl.js';
 import { phrases, tidy } from './glyphs.js';
 import { LAGU, chordTones } from './lagu.js';
 import { buzz } from './audio.js';
+import { GAYA, kotak, bingkai } from './percik.js';
 
 export const BEAT = 0.6, BAR = 2.4;
+const RONA = { emas: [1, 0.78, 0.42], asli: [1, 0.85, 0.72], rame: [0.75, 0.9, 1] }; // the light a picture throws on the water
 const CH = {
   D: ['D3', 'A3', 'D4', 'F#4', 'E5'], A: ['C#3', 'A3', 'C#4', 'E4', 'A4'], Bm: ['B2', 'F#3', 'B3', 'D4', 'A4'], G: ['G2', 'D3', 'B3', 'D4', 'F#4'], Dhi: ['D3', 'A3', 'F#4', 'A4', 'D5', 'E5'],
 };
@@ -27,8 +29,9 @@ export class Clock {
 }
 
 export class Show {
-  constructor(sky, sound, { name = '', occ = 'tahunbaru', pal = 'emas', msg = '', from = '', song = 'nyala', musik = null, onMessage, onEnd, seed = 7 } = {}) {
-    Object.assign(this, { sky, sound, name, occ, pal: PALETTES[pal] || PALETTES.emas, msg, from, song, musik, onMessage, onEnd });
+  constructor(sky, sound, { name = '', occ = 'tahunbaru', pal = 'emas', msg = '', from = '', song = 'nyala', musik = null, foto = null, onMessage, onFoto, onEnd, seed = 7 } = {}) {
+    Object.assign(this, { sky, sound, name, occ, pal: PALETTES[pal] || PALETTES.emas, msg, from, song, musik, foto, onMessage, onFoto, onEnd }); // foto = { film, fps, gaya }, needs sky.percik
+    if (foto) { this.aspek = foto.film[0].aspek; this.gaya = foto.gaya; this.p = sky.percik; }
     this.sung = !!musik && song !== 'nyala' && !!LAGU[song]; // a song everyone knows, instead of our own score
     this.R = rng(seed + [...name].reduce((a, c) => (a * 31 + c.codePointAt(0)) | 0, 7));
     this.fw = new Fireworks(sky, this.R);
@@ -98,6 +101,28 @@ export class Show {
     this.add(T - 0.2, () => this.onMessage?.(false), 0);
     return T;
   }
+
+  // ---- a picture in the sky (this.p = the sparks, this.aspek and this.gaya of the film) ----
+  get k() { return kotak(this.sky.unitsW, this.aspek); }
+  get rona() { return RONA[this.gaya]; }
+  // small shells at the sides and low, never through a face
+  pinggir(t, i, size = 0.5, vol = 0.4) {
+    const W = this.sky.unitsW, [, cy, w] = this.k, s = i % 2 ? 1 : -1, luang = W / 2 - w / 2 > 15, type = ['peony', 'mum', 'ring', 'crackle', 'palm', 'mum'][i % 6];
+    if (luang) this.shell(t, type, s * (w / 2 + (W / 2 - w / 2) * (0.35 + 0.3 * this.R())), cy + (this.R() - 0.4) * 26, this.col(), this.col(), size + 0.35, { rise: 0.9, vol }); else this.shell(t, type, s * W * (0.24 + this.R() * 0.14), 11.5 + this.R() * 5, this.col(), this.col(), size, { rise: 0.6, vol });
+  }
+  // four rockets, one shell that opens at B, naik = how long they climb
+  mukaBuka(B, naik = 1.2) {
+    const { p, sound: S } = this, [cx, cy, w, h] = this.k, A = B - naik, warna = [C.gold, C.pink, C.sky, C.lemon], asal = [[-0.2, 0.16], [0.22, 0.1], [-0.12, -0.2], [0.17, -0.16]].map(([x, y], i) => [cx + x * w, cy + y * h, [0, 0.1, 0.2, 0.28][i]]);
+    asal.forEach(([x, y, d], i) => this.add(A + 0.02 + d * 0.6, (T) => { const at = this.t0 + B + d; this.fw.rocket(x * 0.6 + (i - 1.5) * 3, x, y, at, at - T, warna[i], 0.9); S.launch(T, at - T, { pan: this.pan(x), vol: 0.24, whistle: i % 2 ? 0 : 0.9 }); }));
+    this.add(A + 0.05, (T) => S.riser(T, naik - 0.05, 0.2));
+    this.add(B, (T) => { p.kosong(); p.tempatkan(this.k); p.gaya = [GAYA.emas, GAYA.emas]; Object.assign(p, { lahir: T, asal: asal.map((a) => a.slice()), on: true }); S.boom(T, { size: 1.9, vol: 0.95 }); S.crackle(T + 0.35, { vol: 0.3, long: true }); S.sizzle(T + 0.2, 4, { vol: 0.09 }); this.sky.shake(1.5, T); });
+    asal.forEach(([x, y, d], i) => this.add(B + d, (T) => { this.fw.flash(x, y, warna[i], 0.8, T, i ? 0.6 : 1.15); this.sky.smoke(x, y, h * 0.42, 0.2, T + 0.15); if (i) S.boom(T, { size: 0.9, pan: this.pan(x) * 1.4, vol: 0.42 }); }));
+    this.fans(B, C.gold, 0.14, 0.34);
+  }
+  mukaLampu(a, b, warna, kuat = 0.15) { const [cx, cy] = this.k; for (let s = a; s < b; s += 0.4) this.add(s, (T) => this.sky.light(cx, cy, warna, kuat, T, 0.42)); }
+  // a wave of light, and behind it another colour
+  mukaSapu(t, ke, up) { const { p, sound: S } = this; this.add(t, (T) => { p.warnai(T, ke, 1.15); S.sizzle(T, 1.5, { vol: 0.08 }); for (let i = 0; i < 9; i++) S.bell(T + i * 0.085, SCALE[up + i], { vol: 0.1, pan: -0.7 + i * 0.17, dur: 1.6 }); }, 0); this.add(t + 1.95, () => p.sampai(), 0); }
+  mukaJatuh(Z) { const { p, sound: S } = this, [cx, cy, , h] = this.k; this.add(Z, (T) => { p.jatuh = T; S.boom(T, { size: 2, vol: 0.95 }); S.crackle(T + 0.5, { vol: 0.36, long: true }); S.sizzle(T + 0.2, 3.2, { vol: 0.2 }); this.sky.shake(1.6, T); this.fw.flash(cx, cy, C.gold, 1.3, T, 1.3); this.sky.smoke(cx, cy, h * 0.6, 0.45, T + 0.1); }, 0); }
 
   // t0 = moment the first rocket leaves, in clock time
   // paper = the paper rocket on the page is the first shell, so don't draw a second one
@@ -169,11 +194,20 @@ export class Show {
       }
       T += len;
     } else T += BEAT;
+
+    // and this is who it is from: the photo, right after "dari"
+    if (this.foto) {
+      const B = this.mukaAt = T + BEAT * 2, Z = this.mukaUntil = T + BAR * 5, g = GAYA[this.gaya]; if (nat) this.add(T - 0.8, () => { nat.want = 0; }, 0); // no moon behind a face
+      this.mukaBuka(B); this.mukaLampu(B + 0.6, Z, this.rona); this.mukaSapu(B + BAR * 1.25, g, 5); this.mukaJatuh(Z); this.add(B, () => this.onFoto?.());
+      ['G', 'A', 'Bm', 'G'].forEach((k, i) => { this.chord(B + i * BAR, k, 1, 0.11, 1000); this.arp(B + i * BAR + BEAT, [['D5', 'G5', 'B5', 'D6'], ['C#5', 'E5', 'A5', 'E6'], ['D5', 'F#5', 'B5', 'F#6'], ['D5', 'G5', 'A5', 'B5']][i], BEAT / 2, 0.08); });
+      [4, 6, 9, 11, 13, 15].forEach((b, i) => this.pinggir(B + b * BEAT, i)); this.fans(B + BAR * 2, a, 0.1, 0.24);
+      T = Z;
+    }
     const buildAt = T;
 
     if (nat) { // Santa comes over, and every present he drops is a shell
       const dur = 6.6, trip = nat.fly(t0 + T - 0.9, { dur, y: 61, rise: 8, size: 1.12 }), pop = ['salju', 'peony', 'bintang', 'pohon', 'ring', 'salju', 'peony'];
-      this.add(T - 1.3, () => { nat.want = 0.6; }, 0); this.add(T + BAR * 2.4, () => { nat.want = 0.22; }, 0);
+      this.add(T - (this.foto ? 0 : 1.3), () => { nat.want = 0.6; }, 0); this.add(T + BAR * 2.4, () => { nat.want = 0.22; }, 0);
       this.add(T, (q) => { for (let i = 0; i < 18; i++) this.sound.jingles(q + i * BEAT / 2, 0.13 * Math.sin(((i + 1) / 19) * 3.1416), -0.8 + (i / 18) * 1.6); });
       for (let i = 0; i < 7; i++) {
         const at = T + BEAT * (1.5 + i), p = nat.at(trip, t0 + at - 0.75), x = p.x - 9 * p.k, y = 36 + ((i * 5) % 3) * 5; if (Math.abs(x) > W * 0.46) continue;
@@ -227,17 +261,18 @@ export class Show {
     this.endAt = T + (word ? 6.6 : 5.2);
     if (this.sung) { // counted back in whole bars, so the last note is the last shell
       const S = LAGU[this.song], bar = S.q * S.m, from = lastAt - Math.floor((lastAt - 0.1) / bar) * bar, name = this.nameAt || 0;
-      this.musik.play(this.song, { at: t0 + from, until: t0 + lastAt, level: (t) => { const s = t - t0; return s >= buildAt + BAR - 0.01 ? 2 : s >= buildAt - 0.01 ? 1 : s >= calmAt - 0.01 ? 0 : s >= name - 0.01 ? 1 : 0; } });
+      this.musik.play(this.song, { at: t0 + from, until: t0 + lastAt, level: (t) => { const s = t - t0; return s >= buildAt + BAR - 0.01 ? 2 : s >= Math.min(buildAt, this.mukaAt ?? buildAt) - 0.01 ? 1 : s >= calmAt - 0.01 ? 0 : s >= name - 0.01 ? 1 : 0; } });
     }
     this.add(this.endAt, () => { this.live = false; this.onEnd?.(); }, 0);
     this.ev.sort((p, q) => p.go - q.go);
     return this;
   }
 
-  update(now) { while (this.i < this.ev.length && this.ev[this.i].go <= now) this.ev[this.i++].run(); }
+  update(now) { if (this.foto && this.p.on) this.p.film(...bingkai(this.foto.film, this.foto.fps, now - this.t0 - (this.mukaAt || 0))); while (this.i < this.ev.length && this.ev[this.i].go <= now) this.ev[this.i++].run(); }
   stop() { this.ev = []; this.i = 0; this.live = false; this.musik?.stop(); }
   // while the name or the wish hangs there, nobody shoots through it
-  clean(now) { const s = now - this.t0; return this.live && ((s > this.nameAt - 1 && s < this.nameUntil) || (this.msg && s > this.msgAt - 0.8 && s < this.msgUntil)); }
+  clean(now) { const s = now - this.t0; return this.live && ((s > this.nameAt - 1 && s < this.nameUntil) || (this.msg && s > this.msgAt - 0.8 && s < this.msgUntil) || (this.foto && s > this.mukaAt - 1 && s < this.mukaUntil + 0.5)); }
+  silau(now) { if (!this.foto || !this.live) return 0; const s = now - this.t0, k = (t, a, d) => (s >= t && s < t + 2 ? a * Math.exp(-(s - t) * d) : 0); return k(this.mukaAt, 0.6, 5) + k(this.mukaUntil, 0.5, 4); } // the flash that everybody sees
 
   // the friend at the end of the pier keeps a sparkler going
   sparkler(now) {

@@ -4,6 +4,11 @@
 import { program, rng } from './gl.js';
 
 export const GAYA = { emas: 0, asli: 1, rame: 2 };
+export const kotak = (W, aspek) => { const h = Math.min(51, W * 0.95 / aspek); return [0, 46.5, h * aspek, h]; }; // where a picture hangs in the sky: middle, width, height
+// a film that runs to its end and back again, so it never jumps
+export function bingkai(film, fps, t) {
+  const n = film.length; if (n < 2) return [film[0], film[0], 0]; const L = (n - 1) * 2, q = ((t * fps) % L + L) % L, i = Math.floor(q), at = (j) => film[j % L < n ? j % L : L - (j % L)]; return [at(i), at(i + 1), q - i];
+}
 
 const GERAK = `
 layout(location=0) in vec4 aA; // place in what hangs now: u, v, threshold (or brightness, for words), seed

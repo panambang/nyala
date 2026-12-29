@@ -54,6 +54,14 @@
       <label for="dari">Dari</label>
       <input id="dari" name="dari" maxlength="24" placeholder="namamu" autocapitalize="words" enterkeyhint="done" spellcheck="false">
     </div>
+    <div class="baris" id="b-foto">
+      <p class="judul" id="judul-foto">Foto <span>(boleh nggak)</span></p>
+      <a class="tambah" id="tambah" href="foto.html?ucapan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5h4L8.5 5h7L17 7.5h4v11.5H3z"/><circle cx="12" cy="13" r="3.6"/></svg><span><b>Tambah foto</b> Muka kalian meledak di langit, habis ucapannya.</span></a>
+      <div class="terpasang" id="terpasang" hidden>
+        <canvas id="mini" width="128" height="160" role="img" aria-label="Fotonya, digambar dari percikan"></canvas>
+        <div><p>Muncul di langit, habis ucapannya.</p><p class="bantu">Dikunci dulu di HP ini, terus disimpan online 30 hari. Kuncinya cuma ada di link.</p><div class="dua"><a class="ide" href="foto.html?ucapan">Ganti</a><button type="button" class="ide" id="hapus">Hapus</button></div></div>
+      </div>
+    </div>
     <p class="salah" id="salah" role="alert"></p>
     <div class="tombolan">
       <button class="tombol" type="submit" id="kirim">Bikin linknya</button>
@@ -65,8 +73,10 @@
 
 <dialog id="siap" aria-labelledby="siap-judul">
   <h2 id="siap-judul">Siap dikirim</h2>
-  <p id="siap-info"></p>
+  <p id="siap-info" role="status"></p>
   <ul id="daftar"></ul>
+  <button class="tombol kuning" id="coba" type="button" hidden>Coba lagi</button>
+  <button class="tombol polos" id="tanpa" type="button" hidden>Kirim tanpa foto</button>
   <button class="tombol kuning" id="grup" type="button" hidden>Salin semua buat grup</button>
   <button class="tombol polos" id="tutup" type="button">Ubah lagi</button>
 </dialog>
