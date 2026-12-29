@@ -88,7 +88,7 @@ export class Musik {
     if (!this.s.off) { this.bus = this.s.gain(1, this.s.music); this.bus.connect(this.s.gain(0.42, this.s.rev)); }
   }
   stop(d = 0.4) {
-    if (this.bus) { const b = this.bus, t = this.s.t; b.gain.cancelScheduledValues(t); b.gain.setTargetAtTime(0, t, d / 3); setTimeout(() => b.disconnect(), d * 1000 + 4000); }
+    if (this.bus) { const b = this.bus, t = this.s.at(this.s.t); b.gain.cancelScheduledValues(t); b.gain.setTargetAtTime(0, t, d / 3); setTimeout(() => b.disconnect(), d * 1000 + 4000); }
     this.bus = null; this.on = false;
   }
   // where the song is right now, in quarters (for lights that move with it)

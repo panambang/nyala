@@ -13,16 +13,29 @@ export class Sound {
     if (!ctx && !AC) { this.off = true; return; }
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* older iPhones */ }
     this.ctx = ctx || new AC({ latencyHint: 'balanced' });
+    this.shift = 0; this.free = !ctx; this.p0 = performance.now() / 1000;
     this.build();
   }
 
-  get t() { return this.off ? performance.now() / 1000 : this.ctx.currentTime; }
+  // Phones keep sound locked until the first tap, and the sound's own clock stands still until then. So time runs
+  // on the normal clock first ("free"), and the sound joins in where we are. nonstop = also while the sound is interrupted.
+  get t() {
+    const p = performance.now() / 1000; if (this.off) return p;
+    const run = this.ctx.state === 'running';
+    if (this.free) { if (!run) return p - this.p0; this.join(); }
+    else if (!run && this.nonstop) { this.p0 = p - this.ctx.currentTime - this.shift; this.free = true; return p - this.p0; }
+    return this.ctx.currentTime + this.shift;
+  }
+  join() { this.shift = Math.max(0, performance.now() / 1000 - this.p0 - this.ctx.currentTime); this.free = false; }
+  at(t) { return Math.max(0, t - this.shift); } // our time to the sound card's time
 
   // must run inside a tap
   async unlock() {
     if (this.off) return;
+    if (this.free && !this.nonstop) this.join();
     const s = this.ctx.createBufferSource(); s.buffer = this.ctx.createBuffer(1, 1, 22050); s.connect(this.ctx.destination); s.start();
     if (this.ctx.state !== 'running') await Promise.race([this.ctx.resume(), new Promise((r) => setTimeout(r, 400))]);
+    if (this.ctx.state !== 'running' && !this.free) { this.p0 = performance.now() / 1000 - this.ctx.currentTime - this.shift; this.free = true; } // still locked: the picture goes on
   }
 
   build() {
@@ -81,12 +94,12 @@ export class Sound {
   }
   noise(buf, t, dur, rate = 1, loop = false) {
     const s = this.ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate; s.loop = loop;
-    s.start(t, loop ? this.R() * buf.duration * 0.8 : 0); if (dur) s.stop(t + dur); return s;
+    t = this.at(t); s.start(t, loop ? this.R() * buf.duration * 0.8 : 0); if (dur) s.stop(t + dur); return s;
   }
   filt(type, f, q = 0.7) { const n = this.ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; return n; }
-  env(param, t, pts) { param.cancelScheduledValues(t); param.setValueAtTime(Math.max(pts[0][1], 0.0001), t + pts[0][0]); for (const [dt, v, lin] of pts.slice(1)) lin ? param.linearRampToValueAtTime(v, t + dt) : param.exponentialRampToValueAtTime(Math.max(v, 0.0001), t + dt); }
-  osc(type, f, t, dur) { const o = this.ctx.createOscillator(); o.type = type; o.frequency.value = f; o.start(t); o.stop(t + dur); return o; }
-  ok(t) { return !this.off && !this.muted; }
+  env(param, t, pts) { t = this.at(t); param.cancelScheduledValues(t); param.setValueAtTime(Math.max(pts[0][1], 0.0001), t + pts[0][0]); for (const [dt, v, lin] of pts.slice(1)) lin ? param.linearRampToValueAtTime(v, t + dt) : param.exponentialRampToValueAtTime(Math.max(v, 0.0001), t + dt); }
+  osc(type, f, t, dur) { const o = this.ctx.createOscillator(); o.type = type; o.frequency.value = f; t = this.at(t); o.start(t); o.stop(t + dur); return o; }
+  ok() { return !this.off && !this.muted && !this.free; }
 
   // ---- fireworks ----
   boom(t, { size = 1, pan = 0, vol = 1 } = {}) {
@@ -139,15 +152,23 @@ export class Sound {
     }
   }
 
+  lewat(t, dur, { dari = -0.8, ke = 0.8, vol = 0.3 } = {}) {
+    if (!this.ok()) return;
+    const c = this.ctx, g = this.gain(0), n = this.noise(this.white, t, dur, 1, true), f = this.filt('bandpass', 900, 0.8), z = this.noise(this.fizz, t, dur, 1.1, true), zg = this.gain(0.5); let out = this.fx;
+    if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.setValueAtTime(dari, this.at(t)); p.pan.linearRampToValueAtTime(ke, this.at(t) + dur); p.connect(this.fx); p.connect(this.gain(0.4, this.rev)); out = p; }
+    this.env(f.frequency, t, [[0, 700], [dur * 0.45, 2600], [dur, 600]]); this.env(g.gain, t, [[0, 0.0001], [dur * 0.45, vol, 1], [dur, 0.0001]]);
+    n.connect(f); f.connect(g); z.connect(zg); zg.connect(g); g.connect(out);
+  }
+
   fuse(t = this.t, vol = 0.3) { // returns a handle with level() and stop()
     if (!this.ok()) return { level() {}, stop() {} };
     const out = this.chain(0, 0.12), g = this.gain(0), a = this.noise(this.white, t, 0, 1, true), af = this.filt('bandpass', 5400, 0.6), ag = this.gain(0.32);
     const b = this.noise(this.fizz, t, 0, 0.9, true), bg = this.gain(0.75);
     a.connect(af); af.connect(ag); ag.connect(g); b.connect(bg); bg.connect(g); g.connect(out);
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.12);
+    this.env(g.gain, t, [[0, 0.0001], [0.12, vol, 1]]);
     return {
-      level: (v, at = this.t, d = 0.15) => { g.gain.cancelScheduledValues(at); g.gain.setTargetAtTime(v, at, d / 3); },
-      stop: (at = this.t, d = 0.12) => { g.gain.cancelScheduledValues(at); g.gain.setTargetAtTime(0.0001, at, d / 3); a.stop(at + d * 2 + 0.1); b.stop(at + d * 2 + 0.1); },
+      level: (v, at = this.t, d = 0.15) => { at = this.at(at); g.gain.cancelScheduledValues(at); g.gain.setTargetAtTime(v, at, d / 3); },
+      stop: (at = this.t, d = 0.12) => { at = this.at(at); g.gain.cancelScheduledValues(at); g.gain.setTargetAtTime(0.0001, at, d / 3); a.stop(at + d * 2 + 0.1); b.stop(at + d * 2 + 0.1); },
     };
   }
 
@@ -175,7 +196,7 @@ export class Sound {
     const sr = 32000, n = Math.floor(sec * sr), b = this.ctx.createBuffer(1, n, sr), d = b.getChannelData(0); fn(d, n, sr);
     for (let i = 0; i < 160; i++) d[n - 1 - i] *= i / 160; B.set(key, b); return b;
   }
-  voice(buf, t, vol, out) { const s = this.ctx.createBufferSource(), g = this.gain(vol); s.buffer = buf; s.connect(g); g.connect(out); s.start(t); }
+  voice(buf, t, vol, out) { const s = this.ctx.createBufferSource(), g = this.gain(vol); s.buffer = buf; s.connect(g); g.connect(out); s.start(this.at(t)); }
 
   bell(t, note, { vol = 0.3, pan = 0, dur = 1.9, bright = 1 } = {}) {
     if (!this.ok()) return;
@@ -239,7 +260,7 @@ export class Sound {
         const f = 3300 + Math.pow(R(), 1.3) * 6200, at = Math.floor(Math.pow(R(), 1.8) * 0.05 * sr), a = 0.16 + R() * 0.2, dec = 0.035 + R() * 0.085, ph = R() * 6;
         for (let i = 0; i + at < n; i++) { const s = i / sr, e = Math.exp(-s / dec); if (e < 0.002) break; d[k * n + at + i] += a * e * (Math.sin(6.283 * f * s + ph) + 0.5 * Math.sin(6.283 * f * 1.47 * s)); }
       } return b; })();
-    const s = this.ctx.createBufferSource(), g = this.gain(vol), out = this.chain(pan, 0.22, this.music); s.buffer = this.shaken; s.playbackRate.value = 0.94 + this.R() * 0.12; s.connect(g); g.connect(out); s.start(t, Math.floor(this.R() * 4) * 0.42, 0.42);
+    const s = this.ctx.createBufferSource(), g = this.gain(vol), out = this.chain(pan, 0.22, this.music); s.buffer = this.shaken; s.playbackRate.value = 0.94 + this.R() * 0.12; s.connect(g); g.connect(out); s.start(this.at(t), Math.floor(this.R() * 4) * 0.42, 0.42);
   }
 
   riser(t, dur, vol = 0.24) {
@@ -258,12 +279,12 @@ export class Sound {
   night(vol = 0.05) { // water and a faraway city; runs until stopped
     if (!this.ok()) return { stop() {} };
     const t = this.t, n = this.noise(this.brown, t, 0, 0.8, true), f = this.filt('lowpass', 520), g = this.gain(0), l = this.ctx.createOscillator(), lg = this.gain(vol * 0.4);
-    l.frequency.value = 0.17; l.connect(lg); lg.connect(g.gain); l.start(t);
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 2); n.connect(f); f.connect(g); g.connect(this.fx);
-    return { stop: () => { g.gain.setTargetAtTime(0, this.t, 0.4); n.stop(this.t + 2); l.stop(this.t + 2); } };
+    l.frequency.value = 0.17; l.connect(lg); lg.connect(g.gain); l.start(this.at(t));
+    this.env(g.gain, t, [[0, 0.0001], [2, vol, 1]]); n.connect(f); f.connect(g); g.connect(this.fx);
+    return { stop: () => { const e = this.at(this.t); g.gain.setTargetAtTime(0, e, 0.4); n.stop(e + 2); l.stop(e + 2); } };
   }
 
-  mute(on) { this.muted = on; if (!this.off) this.out.gain.setTargetAtTime(on ? 0 : 0.9, this.t, 0.04); }
+  mute(on) { this.muted = on; if (!this.off) this.out.gain.setTargetAtTime(on ? 0 : 0.9, this.ctx.currentTime, 0.04); }
 }
 
 export const buzz = (p) => { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; try { navigator.vibrate?.(p); } catch { /* not allowed */ } };

@@ -20,6 +20,17 @@ export function soundButton(btn, sound) {
   btn.addEventListener('click', () => set(btn.getAttribute('aria-pressed') !== 'true'));
 }
 
+// Phones unlock sound only when a finger LIFTS (a tap), never when it lands. Tries again at every tap until the sound really runs,
+// and brings it back after a phone call. fn runs once, when there is sound.
+export function bangunkan(sound, fn) {
+  let busy = false;
+  const go = async () => {
+    if (sound.started) { if (sound.ctx && sound.ctx.state !== 'running') sound.ctx.resume().catch(() => {}); return; }
+    if (busy) return; busy = true; await sound.unlock(); busy = false; if (sound.started || !(sound.off || sound.ctx.state === 'running')) return; sound.started = true; fn?.();
+  };
+  for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, go, { capture: true, passive: true });
+}
+
 // leaving the page pauses sound, and with it the picture
 export function pauseWhenHidden(sound) {
   document.addEventListener('visibilitychange', () => { if (!sound.ctx || !sound.started) return; document.hidden ? sound.ctx.suspend() : sound.ctx.resume(); });

@@ -1,7 +1,7 @@
 // Works without a signal after the first visit. Always tries the network first, so updates arrive at once.
-const V = 'nyala-3';
-const FILES = ['index.html', 'kirim.html', 'buka.html', 'jari.html', 'manifest.webmanifest', 'css/nyala.css', 'css/depan.css', 'css/kirim.css', 'css/buka.css', 'css/jari.css',
-  ...['gl', 'glyphs', 'paint', 'sky', 'fireworks', 'audio', 'lagu', 'natal', 'show', 'payload', 'loop', 'buka', 'kirim', 'depan', 'ground', 'hukuman', 'jari'].map((f) => `js/${f}.js`),
+const V = 'nyala-4';
+const FILES = ['index.html', 'kirim.html', 'buka.html', 'jari.html', 'mundur.html', 'manifest.webmanifest', 'css/nyala.css', 'css/depan.css', 'css/kirim.css', 'css/buka.css', 'css/jari.css', 'css/mundur.css',
+  ...['gl', 'glyphs', 'paint', 'sky', 'fireworks', 'audio', 'lagu', 'natal', 'show', 'payload', 'loop', 'buka', 'kirim', 'depan', 'ground', 'hukuman', 'jari', 'jam', 'angka', 'pesta', 'mundur'].map((f) => `js/${f}.js`),
   'fonts/alfa-slab-one.woff2', 'fonts/permanent-marker.woff2', 'fonts/barlow-500.woff2', 'fonts/barlow-700.woff2', 'img/ikon.svg', 'img/ikon-192.png'];
 // One name per page: /buka.html, /buka and /buka?lihat are the same thing (some hosts drop the .html).
 const key = (url) => { const u = new URL(url); return u.origin + u.pathname.replace(/\.html$/, '').replace(/\/index$/, '/'); };

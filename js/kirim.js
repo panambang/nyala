@@ -5,7 +5,7 @@ import { Sound, buzz } from './audio.js';
 import { Musik, LAGU } from './lagu.js';
 import { phrases } from './glyphs.js';
 import { OCC, SONG, MAX, encode, decode } from './payload.js';
-import { start, soundButton, pauseWhenHidden, sorry, calm } from './loop.js';
+import { start, soundButton, pauseWhenHidden, bangunkan, sorry, calm } from './loop.js';
 
 const $ = (id) => document.getElementById(id);
 const IDEAS = {
@@ -54,10 +54,9 @@ try { sky = new Sky($('langit'), { maxPixels: 9e5, onLost: () => sorry('Grafikny
 if (calm) { sky.shake = () => {}; const f = sky.light.bind(sky); sky.light = (x, y, c, p, t, tau) => f(x, y, c, p * 0.45, t, tau * 1.5); }
 soundButton($('suara'), sound); pauseWhenHidden(sound);
 const musik = new Musik(sound), play = (loud) => { const t = clock.now() + 0.15; musik.play(pick('lagu'), { at: t, level: loud ? (q) => (q < t + 9.6 ? 1 : 0) : 0, vol: loud ? 0.8 : 0.6 }); };
-const wake = async () => { if (sound.started) return; sound.started = true; await sound.unlock(); if (!musik.on) play(false); };
+bangunkan(sound, () => { if (!musik.on) play(false); });
 const season = () => sky.season(pick('acara') === 'natal');
 season();
-for (const e of ['pointerdown', 'keydown']) addEventListener(e, wake, { capture: true });
 
 let show, mine = [], last = '', formAt = 0, again = 0, quiet = 0, santaAt = 3, wish = false; // wish = the sky shows the message instead of the name
 const side = matchMedia('(min-width:900px),(min-width:640px) and (orientation:landscape) and (max-height:560px)'); // same rule as kirim.css

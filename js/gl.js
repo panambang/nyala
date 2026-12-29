@@ -204,7 +204,7 @@ vec3 posAt(float t){
     return p;
   }
   if(a4.z>.5){ // letter star: flies out, hovers, then falls
-    float q=1.-exp(-4.6*t); q=min(q*1.008,1.);
+    float q=1.-exp(-(a5.w>1e5?12.:4.6)*t); q=min(q*1.008,1.); // the digits of a clock hurry, they have to be read
     vec3 p=mix(a0.xyz,a5.xyz,q);
     float hv=smoothstep(.5,1.5,t);
     p.xy+=hv*vec2(sin(t*1.7+sd*30.),cos(t*1.3+sd*50.))*.09;
@@ -249,7 +249,7 @@ export class Particles {
   constructor(stage, capacity = 16384) {
     this.stage = stage;
     const gl = this.gl = stage.gl;
-    this.cap = capacity;
+    this.cap = this.ring = capacity;
     this.head = 0;
     this.now = -1e9;
     this.groups = [];
@@ -314,10 +314,18 @@ export class Particles {
 
   // fn(i, set) fills one particle. set(origin, birth, vel, life, colA, drag, colB, grav, size, trail, kind, seed, extra)
   spawn(count, end, fn) {
-    count = Math.min(Math.max(1, Math.round(count)), this.cap);
-    if (this.head + count > this.cap) this.head = 0;
-    const start = this.head, stop = start + count, D = this.data;
-    this.head = stop;
+    count = Math.min(Math.max(1, Math.round(count)), this.ring);
+    if (this.head + count > this.ring) this.head = 0;
+    const start = this.head; this.head = start + count;
+    return this.write(start, count, end, fn);
+  }
+
+  // keep n places apart for stars that hang on for minutes (the clock in the sky); put() fills them, spawn() leaves them alone
+  reserve(n) { this.ring = this.cap - n; if (this.head > this.ring) this.head = 0; this.groups = this.groups.filter((g) => g.start + g.count <= this.ring); }
+  put(at, count, end, fn) { return this.write(this.ring + at, count, end, fn); }
+
+  write(start, count, end, fn) {
+    const stop = start + count, D = this.data;
     this.groups = this.groups.filter((g) => g.end > this.now && (g.start >= stop || g.start + g.count <= start));
     for (let i = 0; i < count; i++) {
       let o = (start + i) * FLOATS;

@@ -4,6 +4,7 @@ import { C } from './fireworks.js';
 import { Sound } from './audio.js';
 import { Musik } from './lagu.js';
 import { musimNatal } from './natal.js';
+import { malamTahunBaru, zonaSini } from './jam.js';
 import { start, soundButton, pauseWhenHidden, calm } from './loop.js';
 
 const $ = (id) => document.getElementById(id), g = $('ledak'), NS = 'http://www.w3.org/2000/svg';
@@ -12,9 +13,15 @@ for (let i = 0; i < 18; i++) { // the burst printed on the first box
   l.setAttribute('d', `M${138 + Math.cos(a) * r1 * 0.72} ${52 + Math.sin(a) * r1 * 0.72}L${138 + Math.cos(a) * r2 * 0.72} ${52 + Math.sin(a) * r2 * 0.72}`); l.setAttribute('stroke', ['#d91e18', '#1a100c', '#fff2d2'][i % 3]); g.append(l);
 }
 
+const kotakMundur = $('mundur'), detik = () => { // the long box: time left until midnight
+  const ms = Date.now(), t = malamTahunBaru(ms, zonaSini()), sisa = Math.ceil((t.at - ms) / 1000), p2 = (v) => String(v).padStart(2, '0'); kotakMundur.hidden = sisa > 31 * 86400;
+  const teks = sisa > 0 ? `${p2(Math.floor(sisa / 3600))}:${p2(Math.floor(sisa / 60) % 60)}:${p2(sisa % 60)}` : `${t.tahun}!`, el = $('sisa'); if (el.children.length !== teks.length) el.replaceChildren(...[...teks].map((c) => Object.assign(document.createElement('i'), { className: c === ':' ? 'titik' : '' })));
+  [...teks].forEach((c, i) => { if (el.children[i].textContent !== c) el.children[i].textContent = c; }); setTimeout(detik, 1000 - (ms % 1000) + 8);
+}; detik();
+
 if (musimNatal) { // snow on both lids
   document.body.classList.add('natal');
-  document.querySelectorAll('.kotak').forEach((k, i) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 200 44'); s.setAttribute('preserveAspectRatio', 'none'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', i ? 'salju balik' : 'salju');
+  document.querySelectorAll('.kotak:not(.lebar)').forEach((k, i) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 200 44'); s.setAttribute('preserveAspectRatio', 'none'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', i ? 'salju balik' : 'salju');
     s.innerHTML = '<path d="M2 21C4 11 16 12 24 10 34 3 50 5 60 8 72 2 92 1 106 6 120 2 140 3 150 8 164 4 182 7 190 13 199 14 200 23 196 27 192 34 186 33 183 27 178 24 172 26 169 30 166 41 157 40 155 30 151 24 142 25 138 28 133 35 126 33 123 27 112 23 101 25 95 28 92 38 83 39 80 29 74 24 62 25 57 28 53 33 47 33 44 28 38 25 32 26 29 31 26 43 17 41 16 30 11 29 3 29 2 21z" fill="#c3d2e6"/><path d="M3 19C6 10 17 11 25 9 35 2 50 4 60 7 73 1 92 0 106 5 120 1 140 2 150 7 164 3 181 6 189 12 197 14 198 20 194 23 184 20 172 21 164 25 152 20 140 21 130 25 116 19 101 21 90 26 78 20 62 21 52 25 40 20 30 21 22 26 12 24 3 26 3 19z" fill="#fbfdff"/>'; k.append(s); });
 }
 

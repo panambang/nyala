@@ -3,13 +3,14 @@ import { rng } from './gl.js';
 import { treeShape, hat, snowman, SNOWC } from './natal.js';
 
 // red = far buildings, green = near buildings, blue = lit windows
-export function drawCity(w, h, halfW, unitsH, natal = false) {
+// off = which part of a longer waterfront this is, for phones lying side by side
+export function drawCity(w, h, halfW, unitsH, natal = false, off = null) {
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   const c = cv.getContext('2d');
   c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
   c.setTransform(w / (2 * halfW), 0, 0, -h / unitsH, w / 2, h);
-  c.globalCompositeOperation = 'lighter';
-  const R = rng(27), span = 130;
+  c.globalCompositeOperation = 'lighter'; if (off) c.translate(-off, 0);
+  const R = rng(27), span = off === null ? 130 : 230;
 
   c.fillStyle = '#f00';
   for (let x = -span; x < span;) {
@@ -65,7 +66,7 @@ export function drawCity(w, h, halfW, unitsH, natal = false) {
 
 // Friends on the pier, seen from behind. y up, one unit = one screen percent.
 export const SPARKLER = { x: 0, y: 0 };
-export function drawPier(w, h, halfW, unitsH, natal = false) {
+export function drawPier(w, h, halfW, unitsH, natal = false, siapa = null) { // siapa = only these friends, by number
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   const c = cv.getContext('2d');
   c.setTransform(w / (2 * halfW), 0, 0, -h / unitsH, w / 2, h);
@@ -80,7 +81,7 @@ export function drawPier(w, h, halfW, unitsH, natal = false) {
     for (let x = -138; x < 140; x += 7.7) { c.beginPath(); c.ellipse(x + 0.31, deck + 1.86, 0.62, 0.42, 0, 0, 7); c.fill(); }
     snowman(c, 17.4, deck - 0.1); c.fillStyle = c.strokeStyle = INK;
   }
-  const P = (fn, x, s = 1, lean = 0) => { c.save(); c.translate(x, deck - 0.1); c.rotate(lean); c.scale(s, s); fn(); c.restore(); c.fillStyle = c.strokeStyle = INK; };
+  let no = 0; const P = (fn, x, s = 1, lean = 0) => { if (siapa && !siapa.includes(++no)) return; c.save(); c.translate(x, deck - 0.1); c.rotate(lean); c.scale(s, s); fn(); c.restore(); c.fillStyle = c.strokeStyle = INK; };
   const line = (lw, ...p) => { c.lineWidth = lw; c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); };
   const el = (x, y, rx, ry, r = 0) => { c.beginPath(); c.ellipse(x, y, rx, ry, r, 0, 7); c.fill(); };
   const torso = (sh = 1.35, hip = 1.45, top = 4.2) => {
@@ -104,9 +105,9 @@ export function drawPier(w, h, halfW, unitsH, natal = false) {
   // 5: holding a sparkler
   P(() => { torso(1.28, 1.38); head(5.2, 0.8); el(0, 5.62, 0.84, 0.62); el(0, 6.42, 0.42, 0.4); line(0.56, 1.05, 3.4, 2.3, 3.6, 3.05, 4.8); line(0.13, 3.05, 4.8, 3.75, 6.7);
     if (natal) for (const d of [-1, 1]) { line(0.17, d * 0.4, 5.9, d * 0.75, 6.9, d * 0.65, 7.7); line(0.14, d * 0.7, 6.75, d * 1.25, 7.25); line(0.14, d * 0.72, 7.15, d * 0.35, 7.6); } }, 9.2, 0.98, -0.02);
-  SPARKLER.x = 9.2 + 3.75 * 0.98; SPARKLER.y = deck + 6.7 * 0.98 - 0.1;
+  SPARKLER.x = siapa && !siapa.includes(5) ? 1e6 : 9.2 + 3.75 * 0.98; SPARKLER.y = deck + 6.7 * 0.98 - 0.1;
   // drinks between them
-  line(0.5, -9.6, deck, -9.6, deck + 0.75); line(0.24, -9.6, deck + 0.7, -9.6, deck + 1.35);
-  line(0.62, 6.1, deck, 6.1, deck + 0.7);
+  if (!siapa || siapa.includes(1)) { line(0.5, -9.6, deck, -9.6, deck + 0.75); line(0.24, -9.6, deck + 0.7, -9.6, deck + 1.35); }
+  if (!siapa || siapa.includes(4)) line(0.62, 6.1, deck, 6.1, deck + 0.7);
   return cv;
 }

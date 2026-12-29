@@ -138,12 +138,13 @@ export class Sky {
   season(on) { if (!!this.natal === on) return; this.natal = on ? (this.kept ||= new Natal(this)) : null; this.paint(); }
 
   paint() {
+    const [n, k] = this.deret || [1, 0]; this.off = n > 1 ? (k - (n - 1) / 2) * this.unitsW : null; this.siapa = n > 1 ? [[1, 4], [2, 3], [4, 5], [1, 2, 3], [3, 5], [1, 2, 4]][k % 6] : null; // phone k of n in a row
     const st = this.stage, half = this.half, snow = !!this.natal;
     const w = Math.min(2048, Math.round(st.w * (half * 2) / this.unitsW));
     const per = w / (half * 2);
     this.cityH = 21; this.pierH = 17;
-    this.city = st.canvasTexture(drawCity(w, Math.round(this.cityH * per), half, this.cityH, snow), this.city);
-    this.pier = st.canvasTexture(drawPier(w, Math.round(this.pierH * per), half, this.pierH, snow), this.pier);
+    this.city = st.canvasTexture(drawCity(w, Math.round(this.cityH * per), half, this.cityH, snow, this.off), this.city);
+    this.pier = st.canvasTexture(drawPier(w, Math.round(this.pierH * per), half, this.pierH, snow, this.siapa), this.pier);
     this.sparkler = SPARKLER;
   }
 

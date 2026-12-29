@@ -5,13 +5,17 @@ header p{font-size:17px;color:#e9d9b3;margin-top:2px;text-shadow:0 0 10px #070a1
 .ada-langit header{top:33svh}
 .ada-langit header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .ada-langit header p{font-size:20px;color:var(--kertas)}
-.etalase{position:fixed;z-index:3;left:0;right:0;bottom:max(26px,calc(env(safe-area-inset-bottom) + 18px));display:flex;justify-content:center;gap:20px;padding:0 20px;align-items:flex-end}
+.etalase{position:fixed;z-index:3;left:0;right:0;bottom:max(26px,calc(env(safe-area-inset-bottom) + 18px));display:grid;grid-template-columns:repeat(2,minmax(0,236px));justify-content:center;gap:22px 20px;padding:0 20px;align-items:end}
 /* two boxes on a stall: front face, plus a side and a lid */
-.kotak{--sisi:#a86c06;position:relative;flex:1 1 0;max-width:236px;display:flex;flex-direction:column;padding:12px 12px 14px;text-decoration:none;color:var(--tinta);background:repeating-conic-gradient(from 0deg at 50% 34%,#ffc629 0 9deg,#ffb41c 9deg 18deg);outline:3px solid var(--tinta);outline-offset:-7px;transition:transform .16s cubic-bezier(.2,1.6,.4,1)}
+.kotak{--sisi:#a86c06;position:relative;display:flex;flex-direction:column;padding:12px 12px 14px;text-decoration:none;color:var(--tinta);background:repeating-conic-gradient(from 0deg at 50% 34%,#ffc629 0 9deg,#ffb41c 9deg 18deg);outline:3px solid var(--tinta);outline-offset:-7px;transition:transform .16s cubic-bezier(.2,1.6,.4,1)}
 .kotak::before,.kotak::after{content:"";position:absolute;background:var(--sisi)}
 .kotak::before{left:100%;top:0;bottom:0;width:10px;transform-origin:0 0;transform:skewY(-45deg)}
 .kotak::after{bottom:100%;left:0;right:0;height:10px;transform-origin:0 100%;transform:skewX(-45deg);filter:brightness(1.35)}
 .kotak.merah{--sisi:#6d090c;color:var(--kertas);background:repeating-conic-gradient(from 0deg at 50% 34%,#d91e18 0 9deg,#c01313 9deg 18deg);outline-color:var(--kuning)}
+/* the long box on top: how long until midnight */
+.kotak.lebar{--sisi:#1c3f8f;grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;color:#fff;background:repeating-linear-gradient(115deg,#2c5fd0 0 14px,#2555bf 14px 28px);outline-color:var(--kertas)}
+.kotak.lebar span{flex:1}.kotak.lebar h2{font-size:clamp(17px,5vw,21px);min-height:0;margin:0 0 3px;text-shadow:0 2px 0 #17336f}.kotak.lebar p{margin:0;font-size:14px;text-wrap:balance}
+#sisa{flex:none;font-size:clamp(25px,7.6vw,34px);line-height:1;color:var(--kuning);text-shadow:0 2px 0 #17336f;white-space:nowrap}#sisa i{display:inline-block;width:.68em;font-style:normal;text-align:center}#sisa i.titik{width:.34em}
 .kotak svg{width:100%;height:auto;display:block}
 .kotak h2{font-size:clamp(20px,6vw,27px);margin:4px 4px 6px;min-height:2.16em}
 .kotak.merah h2{color:var(--kuning);text-shadow:0 2px 0 #6d090c}
@@ -19,9 +23,10 @@ header p{font-size:17px;color:#e9d9b3;margin-top:2px;text-shadow:0 0 10px #070a1
 .kotak:hover{transform:translateY(-6px)}.kotak:active{transform:translateY(-10px) rotate(-1deg)}
 .salju{display:none}.natal .kotak .salju{display:block;position:absolute;z-index:1;left:-5px;top:-19px;width:calc(100% + 18px);height:38px;filter:drop-shadow(0 2px 1px #0006);pointer-events:none}.natal .kotak .balik{transform:scaleX(-1)}
 .kotak:focus-visible{box-shadow:0 0 0 4px #fff}
-@media(min-aspect-ratio:4/5){.ada-langit header{top:38svh}}
+@media(min-aspect-ratio:4/5){.ada-langit header{top:38svh}.etalase{grid-template-columns:repeat(2,minmax(0,212px))}}
+@media(max-height:700px) and (orientation:portrait){.ada-langit:has(#mundur:not([hidden])) header p{display:none}}
 @media(orientation:landscape) and (max-height:560px){
   header{left:16px;right:496px;top:24px}.ada-langit header{top:52svh}
-  .etalase{left:auto;bottom:22px;padding-right:76px;align-items:stretch}.kotak{width:186px;flex:none;padding:8px 10px 10px}.kotak svg{width:62%;margin:0 auto}.kotak h2{font-size:18px;min-height:0}.kotak p{font-size:14px}
+  .etalase{left:auto;bottom:22px;padding-right:76px;align-items:stretch;grid-template-columns:186px 186px}.kotak.lebar{position:fixed;left:20px;right:500px;bottom:22px;padding:12px 14px}.kotak.lebar p{display:none}.kotak.lebar h2{font-size:17px}#sisa{font-size:25px}.kotak{padding:8px 10px 10px}.kotak svg{width:62%;margin:0 auto}.kotak h2{font-size:18px;min-height:0}.kotak p{font-size:14px}
 }
 @media(max-height:620px) and (orientation:portrait){.kotak svg{width:74%;margin:0 auto}.kotak h2{font-size:19px}}
