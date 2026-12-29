@@ -194,7 +194,7 @@ export class Sky {
 
     st.into(st.scene); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     if (nat) { nat.update(t); nat.glow(t); }
-    this.parts.draw(t, v);
+    this.parts.draw(t, v); this.percik?.gambar(t, v);
     st.bloom(0.86);
 
     const frame = (p) => p.use().f('uRes', st.w, st.h).f('uTime', t).f('uHor', this.hor).f('uAsp', this.asp).v4('uL', L).v4('uLC', LC);
@@ -209,5 +209,15 @@ export class Sky {
     if (nat) nat.uniforms(this.pComp); else this.pComp.f('uX', 0).f('uMoon', 0, 0, 1, 0).f('uZ', 0, 0, 0, 1).tex('tZ', 5, this.pier);
     st.quad();
     nat?.snow(t, L, LC);
+    if (this.label) { const [tex, w] = this.label, l = Math.min(0.62, w / st.w); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); this.pCap.use().tex('t', 0, tex).f('uB', 0.5 - l / 2, 0.0115, l, (l * st.w * 0.1) / st.h); gl.bindVertexArray(st.vao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.BLEND); }
+  }
+
+  // a small line of words at the very bottom, for videos
+  cap(teks) {
+    if (!teks) { this.label = null; return; } const gl = this.gl, c = document.createElement('canvas'), p = c.getContext('2d'); c.width = 640; c.height = 64; p.font = '700 34px Barlow,sans-serif'; p.textAlign = 'center'; p.textBaseline = 'middle'; p.fillStyle = 'rgb(255 242 210/.62)'; p.fillText(teks, 320, 34);
+    this.pCap ||= program(gl, `#version 300 es
+      uniform vec4 uB; out vec2 k; void main(){ k=vec2(gl_VertexID&1,gl_VertexID>>1); gl_Position=vec4((uB.xy+k*uB.zw)*2.-1.,0.,1.); }`, `#version 300 es
+      precision highp float; in vec2 k; out vec4 o; uniform sampler2D t; void main(){ vec4 c=texture(t,k); o=vec4(c.rgb*c.a,c.a); }`);
+    this.label = [this.stage.canvasTexture(c, this.label?.[0]), 0.62 * this.stage.w];
   }
 }

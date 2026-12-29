@@ -17,7 +17,7 @@ const PUTAR = 24;          // afterwards the party goes on in rounds of this lon
 
 // Bells and flutes are computed the first time they sound, and that takes a moment. So while there is time, play every note
 // of the show once without sound: small jobs, to be run one by one. Then nothing stutters at midnight.
-export function siapkanBunyi(sound, lagu) {
+export function siapkanBunyi(sound, lagu) { // lagu = also the song of the countdown
   const kerja = [], bisu = sound.gain(0); bisu.connect(sound.sum);
   const diam = (fn) => kerja.push((now) => { const d = sound.direct; sound.direct = bisu; try { fn(now + 0.03); } finally { sound.direct = d; } });
   for (const n of SCALE) for (const dur of [1.6, 3.4]) diam((t) => sound.bell(t, n, { vol: 0.001, dur }));

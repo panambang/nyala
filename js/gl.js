@@ -41,8 +41,8 @@ export function program(gl, vs, fs) {
 }
 
 export class Stage {
-  constructor(canvas, { maxPixels = 1.5e6, onLost } = {}) {
-    this.canvas = canvas;
+  constructor(canvas, { maxPixels = 1.5e6, onLost, size = null } = {}) {
+    this.canvas = canvas; this.size = size; // size = fixed pixels, for a canvas that is not on the page (video)
     const gl = this.gl = canvas.getContext('webgl2', {
       alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance',
     });
@@ -119,9 +119,9 @@ export class Stage {
     const cw = c.clientWidth || innerWidth, ch = c.clientHeight || innerHeight;
     let dpr = Math.min(devicePixelRatio || 1, 2.5);
     dpr = Math.min(dpr, Math.sqrt(this.maxPixels / Math.max(1, cw * ch))) * this.scale;
-    const w = Math.max(2, Math.round(cw * dpr)), h = Math.max(2, Math.round(ch * dpr));
+    const [w, h] = this.size || [Math.max(2, Math.round(cw * dpr)), Math.max(2, Math.round(ch * dpr))];
     if (!force && w === this.w && h === this.h) return false;
-    Object.assign(this, { w, h, cw, ch, dpr });
+    Object.assign(this, { w, h, cw: this.size ? w : cw, ch: this.size ? h : ch, dpr });
     c.width = w; c.height = h;
     for (const t of this.all || []) t.free();
     this.scene = this.target(w, h);
@@ -164,7 +164,7 @@ export class Stage {
   // Slow frames: try a lower resolution. If that does not help, the screen itself is capped
   // (battery saver, 30 Hz), so go back to full sharpness.
   watch(dt) {
-    if (dt <= 0 || dt > 0.25 || document.hidden) return false;
+    if (dt <= 0 || dt > 0.25 || document.hidden || this.kunci) return false;
     const q = this.q ||= { n: 0, list: [], cap: 0.0235, trial: null };
     if (++q.n <= 8) return false; // settle after a change
     q.list.push(dt);

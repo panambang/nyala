@@ -13,6 +13,7 @@
     { "src": "img/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ],
   "shortcuts": [
+    { "name": "Foto jadi kembang api", "url": "./foto.html" },
     { "name": "Hitung mundur bareng", "url": "./mundur.html" },
     { "name": "Siapa meledak?", "url": "./jari.html" },
     { "name": "Kembang api nama", "url": "./kirim.html" }
