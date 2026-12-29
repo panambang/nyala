@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Siapa meledak? | Nyala</title>
+<meta name="description" content="Semua taruh satu jari di layar. Sumbunya jalan bareng, tapi cuma satu petasan yang bunyi.">
+<meta property="og:title" content="Siapa meledak?">
+<meta property="og:description" content="Semua taruh satu jari di layar. Cuma satu petasan yang bunyi.">
+<meta property="og:image" content="https://panambang.github.io/nyala/img/pratinjau-jari.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="icon" href="img/ikon.svg">
+<link rel="apple-touch-icon" href="img/ikon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/alfa-slab-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/nyala.css">
+<link rel="stylesheet" href="css/jari.css">
+</head>
+<body class="layar">
+<canvas class="langit" id="lantai"></canvas>
+<div id="tanda" aria-hidden="true"></div>
+<p id="petunjuk" role="status"></p>
+
+<main id="menu">
+  <h1 id="judul">Siapa meledak?</h1>
+  <div class="panel">
+    <p class="cara">Semua taruh satu jari di layar. Cuma satu petasan yang bunyi.</p>
+    <fieldset><legend>Main apa</legend><div class="pilih" id="mode"></div></fieldset>
+    <fieldset id="kotak-hukuman"><legend>Yang kena dapat</legend><div class="pilih" id="hukuman"></div></fieldset>
+    <button class="tombol kuning" id="mulai">Mulai</button>
+  </div>
+</main>
+
+<section id="kartu" hidden aria-live="assertive">
+  <p class="jenis" id="jenis"></p>
+  <p class="isi" id="isi"></p>
+  <div class="aksi">
+    <button class="tombol kuning" id="lagi">Main lagi</button>
+    <button class="tombol gelap" id="ganti">Ganti</button>
+  </div>
+</section>
+
+<a class="bulat" id="pulang" href="./" aria-label="Kembali"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<button class="bulat" id="suara" type="button" aria-pressed="false" aria-label="Matikan suara">
+  <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+  <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+</button>
+<noscript><div class="maaf"><h1>Butuh JavaScript</h1><p>Nyalakan JavaScript di browser kamu, lalu buka lagi.</p></div></noscript>
+<script type="module" src="js/jari.js"></script>
+</body>
+</html>

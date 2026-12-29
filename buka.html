@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kembang api buat kamu</title>
+<meta name="description" content="Ada yang ngirim kembang api. Buka, sulut sumbunya, lihat namamu di langit.">
+<meta property="og:title" content="Ada kembang api buat kamu">
+<meta property="og:description" content="Sulut sumbunya, lihat namamu di langit.">
+<meta property="og:image" content="https://panambang.github.io/nyala/img/pratinjau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#070a14">
+<link rel="icon" href="img/ikon.svg">
+<link rel="preload" href="fonts/permanent-marker.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/nyala.css">
+<link rel="stylesheet" href="css/buka.css">
+</head>
+<body class="layar">
+<canvas class="langit" id="langit" aria-hidden="true"></canvas>
+
+<section id="kado">
+  <div class="ajak">
+    <h1 id="judul">Ada kembang api buat kamu</h1>
+    <p>Kerasin suaranya, terus sulut sumbunya.</p>
+  </div>
+  <div class="benda" id="benda" aria-hidden="true">
+    <svg class="botol" viewBox="0 0 300 640">
+      <defs><linearGradient id="kaca" x1="0" x2="1"><stop offset="0" stop-color="#0c3b2c"/><stop offset=".22" stop-color="#1d7a58"/><stop offset=".6" stop-color="#0f5139"/><stop offset="1" stop-color="#061f17"/></linearGradient></defs>
+      <path d="M126 404h48v52c0 22 34 34 34 72v112H92V528c0-38 34-50 34-72z" fill="url(#kaca)"/>
+    </svg>
+    <svg class="roket" id="roket" viewBox="0 0 300 640">
+      <defs>
+        <linearGradient id="tabung" x1="0" x2="1"><stop offset="0" stop-color="#7d0c10"/><stop offset=".26" stop-color="#ef3a2a"/><stop offset=".55" stop-color="#d11c18"/><stop offset="1" stop-color="#5d070b"/></linearGradient>
+        <linearGradient id="emas" x1="0" x2="1"><stop offset="0" stop-color="#a86405"/><stop offset=".28" stop-color="#ffd95a"/><stop offset=".6" stop-color="#f2ac1b"/><stop offset="1" stop-color="#7c4503"/></linearGradient>
+        <linearGradient id="kayu" x1="0" x2="1"><stop offset="0" stop-color="#d9ab6b"/><stop offset="1" stop-color="#7b5123"/></linearGradient>
+        <clipPath id="badan"><path d="M108 124h84v182q-42 12-84 0z"/></clipPath>
+      </defs>
+      <rect x="145" y="296" width="10" height="292" fill="url(#kayu)"/>
+      <path id="sumbu" d="M150 312C156 336 196 322 206 346C216 370 196 384 212 406C222 420 240 414 246 428" fill="none" stroke="#c9b48a" stroke-width="5" stroke-linecap="round"/>
+      <path id="sumbu2" d="M150 312C156 336 196 322 206 346C216 370 196 384 212 406C222 420 240 414 246 428" fill="none" stroke="#6e5630" stroke-width="5" stroke-linecap="butt" stroke-dasharray="3 5"/>
+      <path d="M130 302h40l8 18h-56z" fill="#26150f"/>
+      <g clip-path="url(#badan)">
+        <rect x="108" y="120" width="84" height="200" fill="url(#tabung)"/>
+        <rect x="108" y="134" width="84" height="13" fill="url(#emas)"/><rect x="108" y="280" width="84" height="13" fill="url(#emas)"/>
+        <g fill="#ffd24a"><path d="M150 158l5 13 14 1-11 9 4 13-12-8-12 8 4-13-11-9 14-1z"/><circle cx="124" cy="176" r="3"/><circle cx="177" cy="176" r="3"/></g>
+      </g>
+      <path d="M98 128Q150 40 150 24Q150 40 202 128Q150 144 98 128z" fill="url(#emas)"/>
+      <path d="M150 24Q150 40 172 134Q161 137 150 137Q139 137 128 134Q150 40 150 24z" fill="#d91e18"/>
+      <path d="M98 128Q150 144 202 128" fill="none" stroke="#5d070b" stroke-width="3" opacity=".5"/>
+      <g id="label">
+        <path d="M110 160Q150 176 190 160M126 166L104 204" fill="none" stroke="#f2e3bd" stroke-width="3"/>
+        <g id="kartu">
+          <path d="M74 196H236a7 7 0 0 1 7 7v88a7 7 0 0 1-7 7H74L52 268v-42z" fill="#000" opacity=".28" transform="translate(5 7)"/>
+          <path d="M74 196H236a7 7 0 0 1 7 7v88a7 7 0 0 1-7 7H74L52 268v-42z" fill="#fff2d2"/>
+          <path d="M80 204H232a4 4 0 0 1 4 4v78a4 4 0 0 1-4 4H80" fill="none" stroke="#d91e18" stroke-width="2.5"/>
+          <circle cx="68" cy="247" r="6.5" fill="#1a100c"/><circle cx="68" cy="247" r="9.5" fill="none" stroke="#d9a441" stroke-width="3"/>
+          <text x="92" y="222" font-family="Barlow,sans-serif" font-weight="700" font-size="13" fill="#d91e18">Untuk</text>
+          <text id="untuk" x="92" y="253" font-family="Spidol,cursive" font-size="31" fill="#1a100c"></text>
+          <text id="dari" x="92" y="280" font-family="Barlow,sans-serif" font-weight="500" font-size="14" fill="#5b4334"></text>
+        </g>
+      </g>
+    </svg>
+    <svg class="botol depan" viewBox="0 0 300 640">
+      <path d="M126 404h48v52c0 22 34 34 34 72v112H92V528c0-38 34-50 34-72z" fill="#1d7a58" opacity=".42"/>
+      <path d="M122 396h56a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4h-56a4 4 0 0 1-4-4v-9a4 4 0 0 1 4-4z" fill="#2a9a70"/>
+      <path d="M134 418v44c0 20-30 34-30 66v100" fill="none" stroke="#b9ffe0" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+      <path d="M197 540v80" stroke="#b9ffe0" stroke-width="3" stroke-linecap="round" opacity=".25"/>
+      <path d="M92 552h116v62H92z" fill="#ffc629"/><path d="M92 552h116v7H92zM92 607h116v7H92z" fill="#d91e18"/>
+      <text x="150" y="592" text-anchor="middle" font-family="Slab,serif" font-size="25" fill="#1a100c">NYALA</text>
+    </svg>
+  </div>
+  <button class="tombol kuning" id="sulut"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 1.6c.6 3.7-3.9 5.6-5.6 9.3-1.9 4.1.2 11.1 5.5 11.1 5.1 0 7.4-5.6 5-10.1-.3 1.4-1.2 2.2-2.2 2.4.9-4.6-.5-9.9-2.7-12.7z"/></svg>Sulut sumbunya</button>
+</section>
+<canvas id="percik" aria-hidden="true"></canvas>
+
+<p id="bacakan" class="sunyi" aria-live="polite"></p>
+
+<section id="habis" hidden>
+  <p class="slab" id="penutup"></p>
+  <blockquote id="kutip"><p id="isi"></p><footer id="ttd"></footer></blockquote>
+  <p class="hint">Ketuk langitnya, nyalain sebanyak yang kamu mau.</p>
+  <div class="aksi">
+    <a class="tombol" id="balas" href="kirim.html">Balas kirim</a>
+    <button class="tombol polos" id="ulang">Putar lagi</button>
+  </div>
+</section>
+
+<a class="bulat" id="pulang" href="kirim.html" aria-label="Kembali mengubah" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<button class="bulat" id="suara" aria-pressed="false" aria-label="Matikan suara">
+  <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+  <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+</button>
+<noscript><div class="maaf"><h1>Butuh JavaScript</h1><p>Nyalakan JavaScript di browser kamu, lalu buka lagi.</p></div></noscript>
+<script type="module" src="js/buka.js"></script>
+</body>
+</html>

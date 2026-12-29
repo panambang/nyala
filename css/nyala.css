@@ -1,0 +1,32 @@
+@font-face{font-family:Slab;src:url(../fonts/alfa-slab-one.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Spidol;src:url(../fonts/permanent-marker.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Barlow;font-weight:400 600;src:url(../fonts/barlow-500.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Barlow;font-weight:700 900;src:url(../fonts/barlow-700.woff2) format('woff2');font-display:swap}
+:root{--merah:#d91e18;--merah-tua:#8f0f12;--kuning:#ffc629;--kuning-tua:#e39a0c;--tinta:#1a100c;--kertas:#fff2d2;--malam:#070a14;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--malam);color:var(--kertas);font:500 17px/1.45 Barlow,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body.layar{overflow:hidden;position:fixed;inset:0;touch-action:manipulation}
+canvas.langit{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2,p{margin:0}
+h1,h2,.slab{font-family:Slab,Georgia,serif;font-weight:400;line-height:1.08}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.sunyi{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+a{color:inherit}
+
+.tombol{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 24px;border:0;border-radius:6px;background:var(--merah);color:#fff;font-weight:700;font-size:18px;text-decoration:none;box-shadow:0 4px 0 var(--merah-tua);transition:transform .09s,box-shadow .09s}
+.tombol:active{transform:translateY(4px);box-shadow:0 0 0 var(--merah-tua)}
+.tombol.kuning{background:var(--kuning);color:var(--tinta);box-shadow:0 4px 0 var(--kuning-tua)}
+.tombol.kuning:active{box-shadow:0 0 0 var(--kuning-tua)}
+.tombol.polos{background:rgb(255 242 210/.12);color:var(--kertas);box-shadow:none}
+.tombol.wa{background:#1fa855;box-shadow:0 4px 0 #0d6b33}
+.tombol.wa:active{box-shadow:0 0 0 #0d6b33}
+.tombol svg{width:22px;height:22px;flex:none}
+.bulat{position:fixed;z-index:9;width:46px;height:46px;border:0;border-radius:50%;background:rgb(10 12 22/.5);color:var(--kertas);display:grid;place-items:center;top:max(12px,env(safe-area-inset-top))}
+.bulat svg{width:22px;height:22px}
+#suara{right:14px}#pulang{left:14px}
+#suara .off{display:none}#suara[aria-pressed=true] .off{display:block}#suara[aria-pressed=true] .on{display:none}
+.maaf{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;padding:28px;text-align:center;background:var(--malam);z-index:20}
+.maaf p{max-width:34ch}

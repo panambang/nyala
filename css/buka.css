@@ -1,0 +1,30 @@
+#kado{position:fixed;inset:0;z-index:2;transition:opacity .5s}
+#kado .ajak{position:absolute;left:0;right:0;top:max(9svh,64px);padding:0 28px;text-align:center;text-shadow:0 2px 18px #070a14}
+#kado h1{font-size:clamp(28px,8.2vw,46px);max-width:13ch;margin:0 auto 10px;text-wrap:balance}
+#kado .ajak p{color:#e9d9b3}
+.benda{position:absolute;left:50%;bottom:max(74px,8.6svh);height:min(62svh,640px);aspect-ratio:300/640;transform:translateX(-50%);filter:none}
+.benda svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.roket{transform-origin:50% 40%;will-change:transform}
+#kartu{transform-box:fill-box;transform-origin:22% 0;animation:ayun 3.4s ease-in-out infinite alternate}
+@keyframes ayun{from{transform:rotate(-4.5deg)}to{transform:rotate(-.5deg)}}
+#sulut{position:absolute;left:50%;bottom:max(22px,calc(env(safe-area-inset-bottom) + 14px));transform:translateX(-50%);min-width:236px;z-index:3;animation:denyut 1.7s ease-in-out infinite}
+#sulut:active{transform:translateX(-50%) translateY(4px)}
+@keyframes denyut{50%{box-shadow:0 4px 0 var(--kuning-tua),0 0 0 12px rgb(255 198 41/.18)}}
+#kado.nyala .ajak,#kado.nyala #sulut{opacity:0;pointer-events:none;transition:opacity .3s}
+#kado.terbang .botol{transform:translateY(60%);opacity:0;transition:transform .9s cubic-bezier(.5,0,.8,.4) .25s,opacity .5s ease .5s}
+#percik{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#kutip{margin:12px auto 4px;max-width:36ch;pointer-events:none}#isi{font-size:19px;line-height:1.4;text-wrap:balance;color:#fff6df;overflow-wrap:anywhere}
+#ttd{font:23px/1.2 Spidol,cursive;color:var(--kuning);margin-top:7px}#ttd:empty{display:none}
+#habis{position:fixed;z-index:4;left:0;right:0;bottom:0;padding:80px 22px max(24px,calc(env(safe-area-inset-bottom) + 16px));text-align:center;background:linear-gradient(transparent,rgb(7 10 20/.86) 46%);animation:masuk .7s cubic-bezier(.2,.8,.3,1);pointer-events:none}
+#habis>*{pointer-events:auto}#habis p{pointer-events:none}
+#penutup{font-size:clamp(25px,7vw,36px)}
+#habis .hint{margin:8px 0 18px;color:#e9d9b3}
+.aksi{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+@keyframes masuk{from{opacity:0;transform:translateY(30px)}}
+@media(orientation:landscape) and (max-height:560px){
+  #kado .ajak{left:0;right:52%;top:20svh;text-align:left}#kado h1{margin-left:0;font-size:32px}
+  .benda{height:112svh;left:70%;bottom:-24svh}#sulut{left:28px;transform:none;bottom:18svh}#sulut:active{transform:translateY(4px)}#habis{padding-top:30px}
+}
+@media(prefers-reduced-motion:reduce){#kartu,#sulut{animation:none}#kartu{transform:rotate(-2deg)}}
+#habis .hint{text-wrap:balance;max-width:30ch;margin-inline:auto}
+#penutup{text-wrap:balance}

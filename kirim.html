@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual">
+<title>Kirim kembang api | Nyala</title>
+<meta name="description" content="Tulis nama temanmu, kirim linknya, namanya meledak di langit malam.">
+<meta name="theme-color" content="#070a14">
+<link rel="icon" href="img/ikon.svg">
+<link rel="apple-touch-icon" href="img/ikon-192.png">
+<meta property="og:title" content="Kirim kembang api">
+<meta property="og:description" content="Tulis nama temanmu, nanti meledak di langit.">
+<meta property="og:image" content="https://panambang.github.io/nyala/img/pratinjau.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/alfa-slab-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/nyala.css">
+<link rel="stylesheet" href="css/kirim.css">
+</head>
+<body>
+<div class="atas"><canvas class="langit" id="langit" aria-hidden="true"></canvas></div>
+<a class="bulat" id="pulang" href="./" aria-label="Kembali ke depan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<button class="bulat" id="suara" type="button" aria-pressed="false" aria-label="Matikan suara">
+  <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+  <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+</button>
+
+<main class="kertas">
+  <header class="kop">
+    <h1>Kembang api nama</h1>
+    <p class="isi" id="cap" aria-hidden="true"><b id="jumlah">0</b><span>ledakan</span></p>
+  </header>
+  <form id="form" autocomplete="off" novalidate>
+    <div class="baris">
+      <label for="untuk">Untuk</label>
+      <input id="untuk" name="untuk" maxlength="240" placeholder="nama temanmu" autocapitalize="words" enterkeyhint="done" spellcheck="false" aria-describedby="bantu-untuk">
+      <p class="bantu" id="bantu-untuk">Boleh banyak nama, pisahkan pakai koma.</p>
+    </div>
+    <fieldset class="baris"><legend>Acara</legend>
+      <div class="pilih acara" id="acara"></div>
+    </fieldset>
+    <fieldset class="baris"><legend>Warna</legend>
+      <div class="warna" id="warna"></div>
+    </fieldset>
+    <fieldset class="baris"><legend>Lagu</legend>
+      <div class="pilih lagu" id="lagu"></div>
+    </fieldset>
+    <div class="baris">
+      <div class="dua"><label for="pesan">Ucapan</label><button type="button" class="ide" id="ide">Ide lain</button></div>
+      <textarea id="pesan" name="pesan" spellcheck="false" rows="3" maxlength="140" placeholder="jadi kembang api juga, setelah namanya"></textarea>
+    </div>
+    <div class="baris">
+      <label for="dari">Dari</label>
+      <input id="dari" name="dari" maxlength="24" placeholder="namamu" autocapitalize="words" enterkeyhint="done" spellcheck="false">
+    </div>
+    <p class="salah" id="salah" role="alert"></p>
+    <div class="tombolan">
+      <button class="tombol" type="submit" id="kirim">Bikin linknya</button>
+      <button class="tombol tinta" type="button" id="lihat">Lihat dulu</button>
+    </div>
+    <p class="kecil">Nama dan pesan cuma ada di dalam link. Nggak disimpan di server mana pun.</p>
+  </form>
+</main>
+
+<dialog id="siap" aria-labelledby="siap-judul">
+  <h2 id="siap-judul">Siap dikirim</h2>
+  <p id="siap-info"></p>
+  <ul id="daftar"></ul>
+  <button class="tombol kuning" id="grup" type="button" hidden>Salin semua buat grup</button>
+  <button class="tombol polos" id="tutup" type="button">Ubah lagi</button>
+</dialog>
+<noscript><div class="maaf"><h1>Butuh JavaScript</h1><p>Nyalakan JavaScript di browser kamu, lalu buka lagi.</p></div></noscript>
+<script type="module" src="js/kirim.js"></script>
+</body>
+</html>

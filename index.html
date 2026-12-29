@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nyala: kembang api dan petasan di HP</title>
+<meta name="description" content="Kirim kembang api yang menulis nama temanmu, atau cari siapa yang kena petasan.">
+<meta property="og:title" content="Nyala">
+<meta property="og:description" content="Kembang api dan petasan, tapi di HP.">
+<meta property="og:image" content="https://panambang.github.io/nyala/img/pratinjau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#070a14">
+<link rel="icon" href="img/ikon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/ikon-192.png">
+<link rel="preload" href="fonts/alfa-slab-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/nyala.css">
+<link rel="stylesheet" href="css/depan.css">
+</head>
+<body class="layar">
+<canvas class="langit" id="langit" aria-hidden="true"></canvas>
+<header><h1>Nyala</h1><p>Kembang api dan petasan, tapi di HP.</p></header>
+<nav class="etalase" aria-label="Pilihan">
+  <a class="kotak kuning" href="kirim.html">
+    <svg viewBox="0 0 200 176" aria-hidden="true">
+      <defs>
+        <linearGradient id="t" x1="0" x2="1"><stop offset="0" stop-color="#8d0f10"/><stop offset=".3" stop-color="#ef3a2a"/><stop offset="1" stop-color="#8d0f10"/></linearGradient>
+      </defs>
+      <g stroke-linecap="round" stroke-width="5" fill="none" id="ledak"></g>
+      <g transform="translate(92 112) rotate(24)">
+        <path d="M0 26v58" stroke="#7b5123" stroke-width="6"/>
+        <path d="M-19-34h38v64h-38z" fill="url(#t)"/><path d="M-19-27h38v7h-38zM-19 17h38v7h-38z" fill="#1a100c"/>
+        <path d="M-25-33L0-80 25-33z" fill="#1a100c"/><path d="M-12-37L0-62 12-37z" fill="#d91e18"/>
+        <path d="M0-14l4.2 9 10 1-7.5 6.7 2.2 9.800L0 7.5-8.9 12.500l2.2-9.800L-14.2-4l10-1z" fill="#ffc629"/>
+      </g>
+      <g transform="translate(112 116) rotate(-7)"><path d="M12 0h70a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H12L0 25V11z" fill="#fff2d2" stroke="#1a100c" stroke-width="3.5"/><circle cx="12" cy="18" r="3.5" fill="#1a100c"/><text x="22" y="25" font-family="Spidol,cursive" font-size="19" fill="#1a100c">Kamu</text></g>
+    </svg>
+    <h2>Kembang api nama</h2>
+    <p>Kirim link. Namanya meledak di langit.</p>
+  </a>
+  <a class="kotak merah" href="jari.html">
+    <svg viewBox="0 0 200 176" aria-hidden="true">
+      <path d="M100 30l11 33 26-23-8 34 36-7-26 25 33 12-34 9 22 28-34-12 2 35-22-27-19 30-1-36-31 17 15-32-36-2 31-17-25-25 35 6-12-33 28 21z" fill="#ffc629"/>
+      <path d="M100 58l7 21 16-14-5 21 23-4-16 16 21 7-22 6 14 18-22-7 2 22-14-17-12 19v-23l-20 11 10-20-23-1 20-11-16-16 22 4-8-21 18 13z" fill="#fff2d2"/>
+      <g fill="none" stroke-width="10"><g stroke="#ff4f93"><circle cx="38" cy="42" r="25"/></g><g stroke="#4fb7ff"><circle cx="165" cy="44" r="25"/></g><g stroke="#4be05a"><circle cx="34" cy="138" r="25"/></g><g stroke="#ffe04a"><circle cx="168" cy="140" r="25"/></g></g>
+      <g fill="none" stroke="#1a100c" stroke-opacity=".34" stroke-width="10" stroke-dasharray="3 5"><circle cx="38" cy="42" r="25"/><circle cx="165" cy="44" r="25"/><circle cx="34" cy="138" r="25"/><circle cx="168" cy="140" r="25"/></g>
+      <g transform="translate(100 103) rotate(18)"><path d="M-11-25h22v50h-22z" fill="#1a100c"/><path d="M-11-17h22v6h-22zM-11 11h22v6h-22z" fill="#ffc629"/><path d="M0-25c0-12 10-8 9-19" fill="none" stroke="#1a100c" stroke-width="4" stroke-linecap="round"/></g>
+    </svg>
+    <h2>Siapa meledak?</h2>
+    <p>Satu jari satu orang. Satu petasan bunyi.</p>
+  </a>
+</nav>
+<button class="bulat" id="suara" type="button" aria-pressed="false" aria-label="Matikan suara">
+  <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.500a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+  <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+</button>
+<script type="module" src="js/depan.js"></script>
+</body>
+</html>
