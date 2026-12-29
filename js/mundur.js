@@ -80,7 +80,7 @@ const jamDi = (ms) => new Date(ms).toLocaleTimeString('id-ID', { hour: '2-digit'
 let tulisan = '';
 function tulis(ms) {
   const sini = jamDi(kini.at), beda = !kini.latihan && sini !== '00.00', usai = $('info').dataset.usai;
-  const kunci = [kini.at, kini.latihan, fase, n, k, henti, latihan, jam.err, sound.started, usai, Math.floor(ms / 6e4)].join(); if (kunci === tulisan) return; tulisan = kunci;
+  const kunci = [kini.at, kini.latihan, fase, n, k, henti, latihan, jam.err, jam.gagal, sound.started, usai, Math.floor(ms / 6e4)].join(); if (kunci === tulisan) return; tulisan = kunci;
   document.body.dataset.fase = fase; document.body.classList.toggle('jejer', n > 1); document.body.classList.toggle('coba', !!kini.latihan);
   $('judul').textContent = kini.latihan ? 'Latihan dulu' : `Menuju ${kini.tahun}`;
   $('info').textContent = usai ? `Itu baru latihan. Yang asli nanti, pas 00.00 ${namaZona(zona)}.` : `Pas 00.00 ${namaZona(zona)}, semua HP yang buka link ini meledak bareng.${beda ? ` Di tempatmu itu jam ${sini}.` : ''}`;
