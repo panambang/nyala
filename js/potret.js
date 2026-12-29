@@ -29,9 +29,9 @@ export class Potret extends Show {
 
   plan(t0) {
     this.t0 = t0; this.ev = []; this.i = 0; this.live = true;
-    const { p, sound: S } = this, [cx, cy, w, h] = this.k, W = this.sky.unitsW, B = BUKA, g = GAYA[this.gaya], rona = this.rona, baris = barisan(this.teks, 1.15), kata = baris.length > 0;
+    const { p, sound: S } = this, [cx, cy, w, h] = this.kotakMuka, W = this.sky.unitsW, B = BUKA, g = GAYA[this.gaya], rona = this.rona, baris = barisan(this.teks, 1.15), kata = baris.length > 0;
 
-    if (this.sampul) this.add(0, () => { p.kosong(); p.tempatkan(this.k); p.gaya = [g, g]; p.on = true; }); // a video shows its best picture first, for the little preview in a chat, and lets it fade
+    if (this.sampul) this.add(0, () => { p.kosong(); p.tempatkan(this.kotakMuka); p.gaya = [g, g]; p.on = true; }); // a video shows its best picture first, for the little preview in a chat, and lets it fade
 
     // four rockets, one shell
     this.mukaBuka(B, BUKA);
@@ -58,7 +58,7 @@ export class Potret extends Show {
       this.add(T4, (T) => { p.terbang(T, kt, { T: this.T, gaya: g, lama: 1.0 }); S.lewat(T, 1, { vol: 0.2 }); }, 0); this.add(T4 + 1.12, () => p.sampai(), 0);
       baris.forEach((_, i) => this.add(B + BAR * 4 + i * BEAT, (T) => { S.boom(T, { size: i ? 0.7 : 1.05, vol: i ? 0.4 : 0.6 }); S.bell(T, ['D5', 'F#5', 'A5', 'D6'][i], { vol: 0.2, dur: 2.6 }); this.fw.flash((i - 1) * 9, cy + 8 - i * 8, [C.gold, C.pink, C.lemon, C.coral][i], 0.5, T, 0.7); this.sky.shake(0.4, T); }));
       for (const b of [17, 18.5, 19, 20, 21, 22]) this.pinggir(B + b * BEAT, n++, 0.5, 0.36);
-      this.add(B + BAR * 6 - 1.05, (T) => { p.terbang(T, this.k, { gaya: g, lama: 1.0 }); S.lewat(T, 1, { dari: 0.8, ke: -0.8, vol: 0.18 }); }, 0); this.add(B + BAR * 6 + 0.07, () => p.sampai(), 0);
+      this.add(B + BAR * 6 - 1.05, (T) => { p.terbang(T, this.kotakMuka, { gaya: g, lama: 1.0 }); S.lewat(T, 1, { dari: 0.8, ke: -0.8, vol: 0.18 }); }, 0); this.add(B + BAR * 6 + 0.07, () => p.sampai(), 0);
     } else { sapu(B + BAR * 3.5, this.gaya === 'rame' ? GAYA.emas : GAYA.rame, 4); sapu(B + BAR * 5, g, 6); for (const b of [16, 18, 19, 20, 22]) this.pinggir(B + b * BEAT, n++, 0.5, 0.36); }
     this.add(B + BAR * 6, (T) => { S.boom(T, { size: 1.1, vol: 0.55 }); this.sky.shake(0.4, T); this.fw.flash(cx, cy, C.gold, 0.6, T, 0.8); }); this.fans(B + BAR * 6, C.sky, 0.12, 0.3);
     this.add(B + BAR * 7 - 1.5, (T) => S.riser(T, 1.45, 0.24));

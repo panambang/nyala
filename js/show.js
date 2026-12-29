@@ -103,26 +103,26 @@ export class Show {
   }
 
   // ---- a picture in the sky (this.p = the sparks, this.aspek and this.gaya of the film) ----
-  get k() { return kotak(this.sky.unitsW, this.aspek); }
+  get kotakMuka() { return kotak(this.sky.unitsW, this.aspek); }
   get rona() { return RONA[this.gaya]; }
   // small shells at the sides and low, never through a face
   pinggir(t, i, size = 0.5, vol = 0.4) {
-    const W = this.sky.unitsW, [, cy, w] = this.k, s = i % 2 ? 1 : -1, luang = W / 2 - w / 2 > 15, type = ['peony', 'mum', 'ring', 'crackle', 'palm', 'mum'][i % 6];
+    const W = this.sky.unitsW, [, cy, w] = this.kotakMuka, s = i % 2 ? 1 : -1, luang = W / 2 - w / 2 > 15, type = ['peony', 'mum', 'ring', 'crackle', 'palm', 'mum'][i % 6];
     if (luang) this.shell(t, type, s * (w / 2 + (W / 2 - w / 2) * (0.35 + 0.3 * this.R())), cy + (this.R() - 0.4) * 26, this.col(), this.col(), size + 0.35, { rise: 0.9, vol }); else this.shell(t, type, s * W * (0.24 + this.R() * 0.14), 11.5 + this.R() * 5, this.col(), this.col(), size, { rise: 0.6, vol });
   }
   // four rockets, one shell that opens at B, naik = how long they climb
   mukaBuka(B, naik = 1.2) {
-    const { p, sound: S } = this, [cx, cy, w, h] = this.k, A = B - naik, warna = [C.gold, C.pink, C.sky, C.lemon], asal = [[-0.2, 0.16], [0.22, 0.1], [-0.12, -0.2], [0.17, -0.16]].map(([x, y], i) => [cx + x * w, cy + y * h, [0, 0.1, 0.2, 0.28][i]]);
+    const { p, sound: S } = this, [cx, cy, w, h] = this.kotakMuka, A = B - naik, warna = [C.gold, C.pink, C.sky, C.lemon], asal = [[-0.2, 0.16], [0.22, 0.1], [-0.12, -0.2], [0.17, -0.16]].map(([x, y], i) => [cx + x * w, cy + y * h, [0, 0.1, 0.2, 0.28][i]]);
     asal.forEach(([x, y, d], i) => this.add(A + 0.02 + d * 0.6, (T) => { const at = this.t0 + B + d; this.fw.rocket(x * 0.6 + (i - 1.5) * 3, x, y, at, at - T, warna[i], 0.9); S.launch(T, at - T, { pan: this.pan(x), vol: 0.24, whistle: i % 2 ? 0 : 0.9 }); }));
     this.add(A + 0.05, (T) => S.riser(T, naik - 0.05, 0.2));
-    this.add(B, (T) => { p.kosong(); p.tempatkan(this.k); p.gaya = [GAYA.emas, GAYA.emas]; Object.assign(p, { lahir: T, asal: asal.map((a) => a.slice()), on: true }); S.boom(T, { size: 1.9, vol: 0.95 }); S.crackle(T + 0.35, { vol: 0.3, long: true }); S.sizzle(T + 0.2, 4, { vol: 0.09 }); this.sky.shake(1.5, T); });
+    this.add(B, (T) => { p.kosong(); p.tempatkan(this.kotakMuka); p.gaya = [GAYA.emas, GAYA.emas]; Object.assign(p, { lahir: T, asal: asal.map((a) => a.slice()), on: true }); S.boom(T, { size: 1.9, vol: 0.95 }); S.crackle(T + 0.35, { vol: 0.3, long: true }); S.sizzle(T + 0.2, 4, { vol: 0.09 }); this.sky.shake(1.5, T); });
     asal.forEach(([x, y, d], i) => this.add(B + d, (T) => { this.fw.flash(x, y, warna[i], 0.8, T, i ? 0.6 : 1.15); this.sky.smoke(x, y, h * 0.42, 0.2, T + 0.15); if (i) S.boom(T, { size: 0.9, pan: this.pan(x) * 1.4, vol: 0.42 }); }));
     this.fans(B, C.gold, 0.14, 0.34);
   }
-  mukaLampu(a, b, warna, kuat = 0.15) { const [cx, cy] = this.k; for (let s = a; s < b; s += 0.4) this.add(s, (T) => this.sky.light(cx, cy, warna, kuat, T, 0.42)); }
+  mukaLampu(a, b, warna, kuat = 0.15) { const [cx, cy] = this.kotakMuka; for (let s = a; s < b; s += 0.4) this.add(s, (T) => this.sky.light(cx, cy, warna, kuat, T, 0.42)); }
   // a wave of light, and behind it another colour
   mukaSapu(t, ke, up) { const { p, sound: S } = this; this.add(t, (T) => { p.warnai(T, ke, 1.15); S.sizzle(T, 1.5, { vol: 0.08 }); for (let i = 0; i < 9; i++) S.bell(T + i * 0.085, SCALE[up + i], { vol: 0.1, pan: -0.7 + i * 0.17, dur: 1.6 }); }, 0); this.add(t + 1.95, () => p.sampai(), 0); }
-  mukaJatuh(Z) { const { p, sound: S } = this, [cx, cy, , h] = this.k; this.add(Z, (T) => { p.jatuh = T; S.boom(T, { size: 2, vol: 0.95 }); S.crackle(T + 0.5, { vol: 0.36, long: true }); S.sizzle(T + 0.2, 3.2, { vol: 0.2 }); this.sky.shake(1.6, T); this.fw.flash(cx, cy, C.gold, 1.3, T, 1.3); this.sky.smoke(cx, cy, h * 0.6, 0.45, T + 0.1); }, 0); }
+  mukaJatuh(Z) { const { p, sound: S } = this, [cx, cy, , h] = this.kotakMuka; this.add(Z, (T) => { p.jatuh = T; S.boom(T, { size: 2, vol: 0.95 }); S.crackle(T + 0.5, { vol: 0.36, long: true }); S.sizzle(T + 0.2, 3.2, { vol: 0.2 }); this.sky.shake(1.6, T); this.fw.flash(cx, cy, C.gold, 1.3, T, 1.3); this.sky.smoke(cx, cy, h * 0.6, 0.45, T + 0.1); }, 0); }
 
   // t0 = moment the first rocket leaves, in clock time
   // paper = the paper rocket on the page is the first shell, so don't draw a second one
