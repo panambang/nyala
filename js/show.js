@@ -45,11 +45,11 @@ export class Show {
   pan(x) { return (x / (this.sky.unitsW / 2)) * 0.7; }
 
   // rocket + burst + boom that lands exactly at t
-  shell(t, type, x, y, a, b, size = 1, { rise = 1.1, whistle = 0, vol = 1, quiet = false, unseen = false } = {}) {
+  shell(t, type, x, y, a, b, size = 1, { rise = 1.1, whistle = 0, vol = 1, quiet = false, unseen = false, mute = false, soft = 1 } = {}) {
     const fw = this.fw, from = x * 0.45 + (this.R() - 0.5) * 5, R = this.reach * size;
     if (!quiet) this.add(t - rise, (T) => { if (!unseen) fw.rocket(from, x, y, T + rise, rise, a, size); this.sound.launch(T, rise, { pan: this.pan(from), vol: 0.34 * vol, whistle }); });
     this.add(t, (T) => {
-      fw.burst(type, x, y, T, a, b, R);
+      fw.burst(type, x, y, T, a, b, R, soft); if (mute) return;
       this.sound.boom(T, { size: 0.55 + size * 0.6, pan: this.pan(x), vol: 0.62 * vol * Math.min(1.25, size + 0.15) });
       if (type === 'crackle') this.sound.crackle(T + 0.95, { pan: this.pan(x), vol: 0.42 * vol, long: true });
       if (type === 'kamuro') { this.sound.sizzle(T + 0.5, 4, { pan: this.pan(x), vol: 0.13 * vol }); this.sound.crackle(T + 2.3, { pan: this.pan(x), vol: 0.34 * vol, long: true }); }
@@ -124,6 +124,23 @@ export class Show {
   mukaSapu(t, ke, up) { const { p, sound: S } = this; this.add(t, (T) => { p.warnai(T, ke, 1.15); S.sizzle(T, 1.5, { vol: 0.08 }); for (let i = 0; i < 9; i++) S.bell(T + i * 0.085, SCALE[up + i], { vol: 0.1, pan: -0.7 + i * 0.17, dur: 1.6 }); }, 0); this.add(t + 1.95, () => p.sampai(), 0); }
   mukaJatuh(Z) { const { p, sound: S } = this, [cx, cy, , h] = this.kotakMuka; this.add(Z, (T) => { p.jatuh = T; S.boom(T, { size: 2, vol: 0.95 }); S.crackle(T + 0.5, { vol: 0.36, long: true }); S.sizzle(T + 0.2, 3.2, { vol: 0.2 }); this.sky.shake(1.6, T); this.fw.flash(cx, cy, C.gold, 1.3, T, 1.3); this.sky.smoke(cx, cy, h * 0.6, 0.45, T + 0.1); }, 0); }
 
+  // the sky full, two bars: a wave to the right and one back, then gold everywhere. Half of it makes no sound of its own, or it would only be noise
+  hujan(T, types) {
+    const R = () => this.R(), ramai = this.occ === 'natal' ? null : PALETTES.rame.mix, warna = (i) => (ramai && i % 2 ? C[ramai[i % ramai.length]] : this.col()), W = this.sky.unitsW, lebar = W > 70, gelombang = lebar ? 12 : 8, emas = lebar ? [-0.86, -0.5, -0.16, 0.2, 0.54, 0.9] : [-0.7, 0.62, -0.16, 0.8, -0.44, 0.3];
+    for (let i = 0; i < gelombang; i++) for (const s of [0, 1]) { // the wave
+      const q = i / (gelombang - 1), x = this.X((s ? 1 - 2 * q : 2 * q - 1) * 0.84), at = T + (s * 4 + q * 3.4) * (BEAT / 2);
+      this.shell(at, types[(i * 3 + s * 5) % types.length], x, (s ? 62 : 40) + Math.sin(q * 3.14) * 9 + R() * 4, warna(i + s), warna(i * 3 + 1), 0.82 + 0.1 * (i % 3), { rise: 0.8, vol: 0.55, soft: 0.3, quiet: i % 2 === 1, mute: i % 2 === 1 });
+    }
+    [0, 1, 2, 3].forEach((k) => this.fans(T + k * BEAT, this.col(), 0.14 - k * 0.09, 0.26));
+    T += BAR;
+    for (let i = 0; i < 12; i++) { // gold high up, colours under it
+      const at = T + i * (BEAT / 3), x = this.X(emas[i % 6] * (0.92 + R() * 0.16));
+      this.shell(at, i % 3 === 2 ? 'mum' : 'willow', x, 50 + ((i * 7) % 5) * 4 + R() * 3, C.gold, i % 2 ? C.lemon : C.amber, 0.9 + (i / 12) * 0.25, { rise: 0.8, vol: 0.5, soft: 0.22, quiet: i % 3 !== 0, mute: i % 3 === 1 });
+      this.shell(at + BEAT / 6, types[(i * 5 + 2) % types.length], this.X((i % 2 ? 1 : -1) * (0.15 + 0.7 * R())), 30 + R() * 12, warna(i * 2 + 1), warna(i), 0.7, { quiet: true, soft: 0.22, mute: i % 2 === 0, vol: 0.5 });
+    }
+    [0, 1, 2, 3].forEach((k) => this.fans(T + k * BEAT, k % 2 ? C.silver : C.gold, k % 2 ? 0.16 : -0.02, 0.3)); this.add(T, () => this.sky.shake(0.9, this.t0 + T));
+  }
+
   // t0 = moment the first rocket leaves, in clock time
   // paper = the paper rocket on the page is the first shell, so don't draw a second one
   plan(t0, paper = false) {
@@ -159,13 +176,13 @@ export class Show {
     this.namePlan = plan;
     if (n) {
       const step = n <= 4 ? BEAT : n <= 8 ? BEAT / 2 : n <= 16 ? BEAT / 4 : (BAR * 1.1) / n;
-      const span = Math.max(1, Math.ceil((n * step - 0.01) / BAR)) * BAR, hold = BAR * 2, until = T + span + hold;
+      const tiap = Math.ceil(n / 24), span = Math.max(1, Math.ceil((n * step - 0.01) / BAR)) * BAR, hold = BAR * 2, until = T + span + hold;
       this.nameAt = T; this.nameUntil = until; if (nat) this.add(T - 1.4, () => { nat.want = 0.07; }, 0); // the moon steps back for the letters
       plan.letters.forEach((L, i) => {
         const at = T + i * step;
         this.add(at - 1.05, (q) => { this.fw.rocket(L.x * 0.5, L.x, L.y, q + 1.05, 1.05, a, 0.7); if (n <= 8 || i % 2 === 0) this.sound.launch(q, 1.0, { pan: this.pan(L.x), vol: 0.2, whistle: n <= 6 ? 0.4 : 0 }); });
         this.add(at, (q) => {
-          const note = this.note(i, n, q), soft = this.sung ? 0.5 : 1; this.fw.letter(plan, i, q, this.t0 + until, a, b, { candy: this.pal.candy });
+          const note = this.note(i, n, q), soft = this.sung ? 0.5 : 1; this.fw.letter(plan, i, q, this.t0 + until, a, b, { candy: this.pal.candy }); if (i % tiap) return;
           this.sound.boom(q, { size: 0.45, pan: this.pan(L.x), vol: n > 8 ? 0.3 : 0.42 });
           this.sound.bell(q, note, { vol: 0.34 * soft, pan: this.pan(L.x), dur: 2.4 });
           if (!this.sung) this.sound.bell(q, SCALE[Math.max(0, SCALE.indexOf(note) - 5)], { vol: 0.14, pan: -this.pan(L.x), dur: 1.8 });
@@ -195,19 +212,11 @@ export class Show {
       T += len;
     } else T += BEAT;
 
-    // and this is who it is from: the photo, right after "dari"
-    if (this.foto) {
-      const B = this.mukaAt = T + BEAT * 2, Z = this.mukaUntil = T + BAR * 5, g = GAYA[this.gaya]; if (nat) this.add(T - 0.8, () => { nat.want = 0; }, 0); // no moon behind a face
-      this.mukaBuka(B); this.mukaLampu(B + 0.6, Z, this.rona); this.mukaSapu(B + BAR * 1.25, g, 5); this.mukaJatuh(Z); this.add(B, () => this.onFoto?.());
-      ['G', 'A', 'Bm', 'G'].forEach((k, i) => { this.chord(B + i * BAR, k, 1, 0.11, 1000); this.arp(B + i * BAR + BEAT, [['D5', 'G5', 'B5', 'D6'], ['C#5', 'E5', 'A5', 'E6'], ['D5', 'F#5', 'B5', 'F#6'], ['D5', 'G5', 'A5', 'B5']][i], BEAT / 2, 0.08); });
-      [4, 6, 9, 11, 13, 15].forEach((b, i) => this.pinggir(B + b * BEAT, i)); this.fans(B + BAR * 2, a, 0.1, 0.24);
-      T = Z;
-    }
     const buildAt = T;
 
     if (nat) { // Santa comes over, and every present he drops is a shell
       const dur = 6.6, trip = nat.fly(t0 + T - 0.9, { dur, y: 61, rise: 8, size: 1.12 }), pop = ['salju', 'peony', 'bintang', 'pohon', 'ring', 'salju', 'peony'];
-      this.add(T - (this.foto ? 0 : 1.3), () => { nat.want = 0.6; }, 0); this.add(T + BAR * 2.4, () => { nat.want = 0.22; }, 0);
+      this.add(T - 1.3, () => { nat.want = 0.6; }, 0); this.add(T + BAR * 2.4, () => { nat.want = 0.22; }, 0);
       this.add(T, (q) => { for (let i = 0; i < 18; i++) this.sound.jingles(q + i * BEAT / 2, 0.13 * Math.sin(((i + 1) / 19) * 3.1416), -0.8 + (i / 18) * 1.6); });
       for (let i = 0; i < 7; i++) {
         const at = T + BEAT * (1.5 + i), p = nat.at(trip, t0 + at - 0.75), x = p.x - 9 * p.k, y = 36 + ((i * 5) % 3) * 5; if (Math.abs(x) > W * 0.46) continue;
@@ -223,16 +232,17 @@ export class Show {
     T += BAR;
 
     // finale: two bars, every half beat, wider and higher
-    ['G', 'A'].forEach((k, i) => { this.chord(T + i * BAR, k, 1, 0.16, 2200); });
+    ['G', 'A', 'Bm', 'A'].forEach((k, i) => { this.chord(T + i * BAR, k, 1, 0.16, 2200); });
     const spots = [-0.62, 0.55, 0.05, -0.3, 0.7, -0.72, 0.28, -0.05], types = nat ? ['salju', 'mum', 'bintang', 'peony', 'pohon', 'crackle', 'salju', 'ring', 'mum', 'bintang', 'peony', 'salju', 'palm', 'pohon', 'crackle', 'mum'] : ['mum', 'peony', 'cross', 'ring', 'crackle', 'palm', 'mum', 'heart', 'peony', 'mum', 'strobe', 'palm', 'crackle', 'ring', 'peony', 'mum'];
     for (let i = 0; i < 16; i++) {
       const x = this.X(spots[i % 8] * (0.8 + R() * 0.3)), y = 36 + ((i * 37) % 31) + R() * 4;
-      this.shell(T + i * (BEAT / 2), types[i], x, y, this.col(), this.col(), 0.72 + (i / 16) * 0.35 + (i % 4 === 0 ? 0.12 : 0), { rise: 0.85, vol: i % 2 ? 0.62 : 0.85, quiet: i % 3 === 2 });
-      if (wide) this.shell(T + i * (BEAT / 2) + BEAT / 4, types[(i + 5) % 16], this.X((i % 2 ? 1 : -1) * (0.75 + R() * 0.35)), 32 + R() * 34, this.col(), this.col(), 0.85, { vol: 0.4, quiet: true });
+      this.shell(T + i * (BEAT / 2), types[i], x, y, this.col(), this.col(), 0.72 + (i / 16) * 0.35 + (i % 4 === 0 ? 0.12 : 0), { rise: 0.85, vol: i % 2 ? 0.62 : 0.85, quiet: i % 3 === 2, soft: 0.5 });
+      if (wide) this.shell(T + i * (BEAT / 2) + BEAT / 4, types[(i + 5) % 16], this.X((i % 2 ? 1 : -1) * (0.75 + R() * 0.35)), 32 + R() * 34, this.col(), this.col(), 0.85, { vol: 0.4, quiet: true, soft: 0.5 });
       if (!this.sung) this.add(T + i * (BEAT / 2), (q) => this.sound.bell(q, SCALE[3 + ((i * 3) % 11)], { vol: 0.13, pan: (R() - 0.5) * 0.8 }));
     }
     [0, 2, 4, 6].forEach((k) => this.fans(T + k * BEAT, this.col(), 0.1 * (k / 2 - 1), 0.3));
     T += BAR * 2;
+    this.hujan(T, types); T += BAR * 2;
 
     // last three, the biggest
     this.chord(T, 'Bm', 0.5, 0.17, 2400); this.chord(T + BEAT * 2, 'G', 0.5, 0.17, 2400);
@@ -259,9 +269,14 @@ export class Show {
     this.fans(T, C.gold, 0.16, 0.5);
     this.arp(T + BAR, ['A5', 'F#5', 'D5', 'A4', 'D5', 'E5'], BEAT, 0.09);
     this.endAt = T + (word ? 6.6 : 5.2);
+    if (this.foto) {
+      const B = this.mukaAt = this.endAt + (nat ? 0.9 : 0.3), g = GAYA[this.gaya]; this.endAt = this.mukaUntil = B + BAR * 4.5; if (nat) this.add(B - 2, () => { nat.want = 0; }, 0); // no moon behind a face
+      this.mukaBuka(B); this.mukaLampu(B + 0.6, this.endAt, this.rona); this.mukaSapu(B + BAR * 1.5, g, 5); this.add(B, (q) => this.onFoto?.(q), 0);
+      [4, 6, 10, 12, 14].forEach((b, i) => this.pinggir(B + b * BEAT, i, 0.5, 0.3)); this.fans(B + BAR * 2.5, a, 0.1, 0.2);
+    }
     if (this.sung) { // counted back in whole bars, so the last note is the last shell
       const S = LAGU[this.song], bar = S.q * S.m, from = lastAt - Math.floor((lastAt - 0.1) / bar) * bar, name = this.nameAt || 0;
-      this.musik.play(this.song, { at: t0 + from, until: t0 + lastAt, level: (t) => { const s = t - t0; return s >= buildAt + BAR - 0.01 ? 2 : s >= Math.min(buildAt, this.mukaAt ?? buildAt) - 0.01 ? 1 : s >= calmAt - 0.01 ? 0 : s >= name - 0.01 ? 1 : 0; } });
+      this.musik.play(this.song, { at: t0 + from, until: t0 + lastAt, level: (t) => { const s = t - t0; return s >= buildAt + BAR - 0.01 ? 2 : s >= buildAt - 0.01 ? 1 : s >= calmAt - 0.01 ? 0 : s >= name - 0.01 ? 1 : 0; } });
     }
     this.add(this.endAt, () => { this.live = false; this.onEnd?.(); }, 0);
     this.ev.sort((p, q) => p.go - q.go);
@@ -272,7 +287,7 @@ export class Show {
   stop() { this.ev = []; this.i = 0; this.live = false; this.musik?.stop(); }
   // while the name or the wish hangs there, nobody shoots through it
   clean(now) { const s = now - this.t0; return this.live && ((s > this.nameAt - 1 && s < this.nameUntil) || (this.msg && s > this.msgAt - 0.8 && s < this.msgUntil) || (this.foto && s > this.mukaAt - 1 && s < this.mukaUntil + 0.5)); }
-  silau(now) { if (!this.foto || !this.live) return 0; const s = now - this.t0, k = (t, a, d) => (s >= t && s < t + 2 ? a * Math.exp(-(s - t) * d) : 0); return k(this.mukaAt, 0.6, 5) + k(this.mukaUntil, 0.5, 4); } // the flash that everybody sees
+  silau(now) { if (!this.foto || !this.live) return 0; const s = now - this.t0, k = (t, a, d) => (s >= t && s < t + 2 ? a * Math.exp(-(s - t) * d) : 0); return k(this.mukaAt, 0.6, 5); } // the flash that everybody sees
 
   // the friend at the end of the pier keeps a sparkler going
   sparkler(now) {

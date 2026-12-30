@@ -4,7 +4,7 @@ import { C, PALETTES } from './fireworks.js';
 import { Sound, buzz } from './audio.js';
 import { Musik, LAGU } from './lagu.js';
 import { phrases } from './glyphs.js';
-import { OCC, SONG, MAX, encode, decode } from './payload.js';
+import { OCC, SONG, MAX, encode, decode, pembuka } from './payload.js';
 import { Percik, GAYA, bingkai } from './percik.js';
 import { urai, titip, dekat, buang, titipan, LOKAL } from './titip.js';
 import { start, soundButton, pauseWhenHidden, bangunkan, sorry, calm } from './loop.js';
@@ -48,7 +48,8 @@ if (location.hash) buang(); // an answer to a friend starts without the photo of
 const cari = new URLSearchParams(location.search), barusan = cari.has('foto'); cari.delete('foto'); // straight from the camera
 if (location.hash || barusan) history.replaceState(null, '', location.pathname + (cari.size ? '?' + cari : ''));
 
-const names = () => [...new Set($('untuk').value.split(/[,\n;]+/).map((s) => s.trim().replace(/\s+/g, ' ')).filter(Boolean))].slice(0, 20).map((s) => [...s].slice(0, MAX.to).join(''));
+const semua = () => [...new Set($('untuk').value.split(/[,\n;]+/).map((s) => s.trim().replace(/\s+/g, ' ')).filter(Boolean))];
+const names = () => [...new Set(semua().slice(0, MAX.orang).map((s) => [...s].slice(0, MAX.to).join('').trim()))];
 const form = () => ({ to: $('untuk').value, from: $('dari').value.trim(), msg: $('pesan').value, occ: pick('acara'), pal: pick('warna'), song: pick('lagu') });
 const keep = () => { try { sessionStorage.setItem('nyala-form', JSON.stringify(form())); } catch { /* private mode */ } };
 
@@ -75,12 +76,18 @@ const shown = () => { // the name under the cursor, so typing a list still feels
 };
 const wipe = () => { const g = new Set(mine); sky.parts.groups = sky.parts.groups.filter((x) => !g.has(x)); sky.lights = sky.lights.filter((l) => l.birth < clock.now() + 0.05); mine = []; };
 
-const line = () => { // the part of the wish around the cursor, cut the way the show will cut it
-  const el = $('pesan'), box = area(), list = phrases(el.value, box.maxW, box.maxH, Math.max(4.6, Math.min(10.5, 3300 / sky.stage.ch))), at = (el.selectionStart ?? 0) >= el.value.length && document.activeElement !== el ? 0 : el.value.slice(0, el.selectionStart ?? 0).trim().split(/\s+/).filter(Boolean).length;
+let ditulis = ''; // the part of the wish that hangs in the sky now
+const line = () => { // the part of the wish around the cursor, cut the way the show will cut it. What only goes on paper is not in the sky
+  const el = $('pesan'), box = area(), buka = pembuka(el.value), list = phrases(buka, box.maxW, box.maxH, Math.max(4.6, Math.min(10.5, 3300 / sky.stage.ch))), at = (el.selectionStart ?? 0) >= el.value.length && document.activeElement !== el ? 0 : el.value.slice(0, el.selectionStart ?? 0).trim().split(/\s+/).filter(Boolean).length;
   let n = 0; for (const p of list) { n += p.split(' ').length; if (at <= n) return p; } return list.at(-1) || '';
 };
+function nasib() { // under the wish: how long it is, and what happens to it
+  const s = $('pesan').value.trim(), n = [...s].length, buka = pembuka(s), surat = buka !== pembuka(s, MAX.msg); $('hitung').textContent = n ? `${n.toLocaleString('id')}/${MAX.msg.toLocaleString('id')}` : ''; $('hitung').classList.toggle('mentok', n >= MAX.msg);
+  if (!surat) { $('nasib').textContent = n ? 'Meledak semua di langit.' : 'Boleh panjang. Boleh juga kosong.'; } else { const b = document.createElement('b'); b.textContent = buka.replace(/\s+/g, ' '); $('nasib').replaceChildren('Yang meledak di langit: ', b, ' Lengkapnya jadi surat di akhir.'); }
+  const el = $('pesan'); el.style.height = 'auto'; el.style.height = Math.min(290, Math.max(98, Math.ceil((el.scrollHeight - 2) / 32) * 32 + 2)) + 'px'; // grows with the wish, up to nine lines
+}
 function write(now, fast) { // all letters at once
-  let name = wish ? line() : shown(); if (wish && !name) { wish = false; name = shown(); } wipe(); padamkan(now); giliran = 1; again = foto ? now + 0.6 : Infinity; if (!name) return;
+  let name = wish ? line() : shown(); ditulis = wish ? name : ''; if (wish && !name) { wish = false; name = shown(); } wipe(); padamkan(now); giliran = 1; again = foto ? now + 0.6 : Infinity; if (!name) return;
   const p = show.fw.plan(name, area()), [c0, c1] = show.pal.main.map((k) => C[k]), a = wish ? C.silver : c0, b = wish ? c0 : c1, gap = fast ? 0.035 : Math.min(0.11, 1.1 / p.letters.length), end = now + p.letters.length * gap + 8;
   p.letters.forEach((L, i) => { mine.push(show.fw.letter(p, i, now + i * gap, end, a, b, { candy: show.pal.candy && !wish, calm: wish })); });
   if (!fast) { const d = sound.t - now; p.letters.forEach((L, i) => i < 12 && sound.bell(now + d + i * gap, SCALE[Math.min(15, 3 + i)], { vol: 0.13, dur: 1.5 })); }
@@ -114,6 +121,9 @@ function typed(ch, now) { // one key, one shell
   buzz(9);
 }
 
+function potongNama() { // say it when a name or a friend does not fit any more
+  const s = semua(), n = s.findIndex((q) => [...q].length > MAX.to), b = $('bantu-untuk'); b.textContent = s.length > MAX.orang ? `Paling banyak ${MAX.orang} nama sekali kirim. Sisanya nanti lagi, ya.` : n >= 0 ? `Satu nama paling panjang ${MAX.to} huruf. Lebihnya kepotong.` : 'Boleh banyak nama, pisahkan pakai koma.'; b.classList.toggle('awas', s.length > MAX.orang || n >= 0);
+}
 function count() {
   const n = [...shown()].filter((c) => c.trim()).length, el = $('jumlah');
   if (el.textContent !== String(n)) { el.textContent = n; const c = $('cap'); c.classList.remove('loncat'); void c.offsetWidth; c.classList.add('loncat'); }
@@ -122,9 +132,9 @@ function count() {
 $('untuk').addEventListener('input', (e) => {
   const now = clock.now(), v = $('untuk').value; $('salah').textContent = '';
   if (e.data && v.length > last.length) typed(e.data.at(-1), now);
-  last = v; wish = false; formAt = now + (shown() ? 0.42 : 0); count(); keep();
+  potongNama(); last = v; wish = false; formAt = now + (shown() ? 0.42 : 0); count(); keep();
 });
-for (const e of ['input', 'focus']) $('pesan').addEventListener(e, () => { wish = true; formAt = clock.now() + (e === 'input' ? 0.7 : 0.25); });
+for (const e of ['input', 'focus']) $('pesan').addEventListener(e, () => { if (e === 'input') nasib(); if (wish && ditulis && line() === ditulis && clock.now() < again - 2.5) return; wish = true; formAt = clock.now() + (e === 'input' ? 0.7 : 0.25); }); // typing on in the letter leaves the sky alone
 $('pesan').addEventListener('blur', () => { wish = false; again = Math.min(again, clock.now() + 3); });
 $('untuk').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 $('dari').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
@@ -133,8 +143,8 @@ let ownColour = !!first?.pal, ownSong = !!first?.song; $('warna').addEventListen
 $('acara').addEventListener('change', () => { const o = pick('acara'), carol = (s) => ['jingle', 'wish', 'malam'].includes(s); season();
   if ((pick('warna') === 'natal') !== (o === 'natal')) ownColour = false; if (carol(pick('lagu')) !== (o === 'natal')) ownSong = false; // no carols at a birthday
   if (!ownColour) { set('warna', PALET[o]); palette(); wish = false; write(clock.now(), true); } if (!ownSong && pick('lagu') !== SONG[o]) { set('lagu', SONG[o]); play(true); }
-  if (!$('pesan').value.trim() || all.includes($('pesan').value)) $('pesan').value = IDEAS[pick('acara')][0]; sound.tick(); keep(); });
-$('ide').addEventListener('click', () => { const l = IDEAS[pick('acara')]; $('pesan').value = l[(l.indexOf($('pesan').value) + 1) % l.length]; wish = true; formAt = clock.now() + 0.05; sound.tick(); keep(); });
+  if (!$('pesan').value.trim() || all.includes($('pesan').value)) { $('pesan').value = IDEAS[pick('acara')][0]; nasib(); } sound.tick(); keep(); });
+$('ide').addEventListener('click', () => { const l = IDEAS[pick('acara')]; $('pesan').value = l[(l.indexOf($('pesan').value) + 1) % l.length]; nasib(); wish = true; formAt = clock.now() + 0.05; sound.tick(); keep(); });
 for (const id of ['pesan', 'dari']) $(id).addEventListener('input', keep);
 $('langit').addEventListener('pointerdown', (e) => { const r = $('langit').getBoundingClientRect(), [x, y] = sky.fromClient(e.clientX - r.left, e.clientY - r.top); show.pop(clock.now(), x, y); });
 
@@ -184,7 +194,7 @@ const H = innerHeight, vv = window.visualViewport;
 vv?.addEventListener('resize', () => { const open = vv.height < H * 0.76 && !side.matches; document.body.style.setProperty('--langit', open ? Math.round(vv.height * 0.46) + 'px' : ''); });
 new ResizeObserver(() => { if (sky.stage.cw !== $('langit').clientWidth || sky.stage.ch !== $('langit').clientHeight) { sky.resize(false); wipe(); again = clock.now() + 0.2; } }).observe($('langit'));
 
-pasangFoto(); last = $('untuk').value; count(); again = shown() ? 0.8 : Infinity;
+pasangFoto(); last = $('untuk').value; count(); nasib(); potongNama(); document.fonts?.ready.then(nasib); again = shown() ? 0.8 : Infinity;
 start({ sky, sound, clock, onResize: (f) => sky.resize(f), frame(now) {
   musik.tick(now); if (sky.natal) { const m = sky.percik?.on; sky.natal.want = m ? 0 : shown() ? 0.12 : 0.5; sky.natal.beat = musik.lampu(now); if (now > santaAt && !m) { santaAt = now + 16; sky.natal.fly(now, { dur: 9, y: side.matches ? 66 : 60, rise: 6 }); } }
   if (formAt && now >= formAt) { formAt = 0; write(now, false); }

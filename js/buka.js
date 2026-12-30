@@ -3,31 +3,35 @@ import { Show, Clock } from './show.js';
 import { C } from './fireworks.js';
 import { Sound, buzz } from './audio.js';
 import { Musik } from './lagu.js';
-import { decode, encode, normal } from './payload.js';
+import { decode, encode, normal, pembuka } from './payload.js';
 import { Percik, GAYA, bingkai } from './percik.js';
 import { ambil } from './titip.js';
 import { start, soundButton, pauseWhenHidden, stayAwake, sorry, calm } from './loop.js';
 
 const $ = (id) => document.getElementById(id);
-const gift = decode(location.hash) || normal({ to: 'Kamu', from: '', msg: 'Link ini kosong. Bikin punyamu sendiri, yuk.', occ: 'tahunbaru', pal: 'rame' });
+const gift = decode(location.hash) || normal({ to: 'Kamu', from: '', msg: location.hash.length > 8 ? 'Linknya kepotong di jalan. Minta temanmu kirim ulang, ya.' : 'Link ini kosong. Bikin punyamu sendiri, yuk.', occ: 'tahunbaru', pal: 'rame' });
+const langit = pembuka(gift.msg), panjang = langit !== gift.msg; // a long wish: its first sentences explode, all of it waits on paper at the end
 
 // ---- write the label ----
-$('dari').textContent = gift.from ? 'dari ' + gift.from : '';
 document.title = `Kembang api buat ${gift.to}`;
 $('kutip').hidden = !gift.msg; $('isi').textContent = gift.msg; $('ttd').textContent = gift.from; // the wish again, to read at leisure
+if (panjang) { document.body.classList.add('ada-surat'); Object.entries({ tabindex: 0, role: 'region', 'aria-label': gift.from ? 'Surat dari ' + gift.from : 'Suratnya' }).forEach((a) => $('kutip').setAttribute(...a)); }
 $('penutup').textContent = { natal: `Selamat Natal, ${gift.to}!`, tahunbaru: `Selamat tahun baru, ${gift.to}!`, ultah: `Selamat ulang tahun, ${gift.to}!`, bebas: `Buat ${gift.to}.` }[gift.occ];
+$('penutup').classList.toggle('sempit', [...gift.to].length > 32);
 $('balas').href = 'kirim.html#' + encode({ to: gift.from || 'Teman', from: gift.to, msg: '', occ: gift.occ, pal: gift.pal, song: gift.song });
 if (!gift.from) $('balas').textContent = 'Bikin buat teman';
 if (new URLSearchParams(location.search).has('lihat')) { // the sender is only having a look
   $('balas').href = $('pulang').href = 'kirim.html'; $('balas').textContent = 'Bikin linknya'; $('pulang').hidden = false;
 }
-const fit = () => { // one big line, or two when the name is long
-  const t = $('untuk'), room = 140, span = (s, y) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); e.textContent = s; e.setAttribute('x', 92); e.setAttribute('y', y); return e; };
-  const size = (max) => { let s = max; t.setAttribute('font-size', s); while (s > 10 && Math.max(...[...t.children].map((c) => c.getComputedTextLength())) > room) t.setAttribute('font-size', --s); return s; };
-  t.replaceChildren(span(gift.to, 253)); const one = size(31), w = gift.to.split(' ');
-  if (one >= 21 || w.length < 2) return;
-  const cut = w.map((_, i) => i).slice(1).sort((a, b) => Math.abs(w.slice(0, a).join(' ').length - w.slice(a).join(' ').length) - Math.abs(w.slice(0, b).join(' ').length - w.slice(b).join(' ').length))[0];
-  t.replaceChildren(span(w.slice(0, cut).join(' '), 241), span(w.slice(cut).join(' '), 262)); if (size(21) <= one) { t.replaceChildren(span(gift.to, 253)); t.setAttribute('font-size', one); }
+const fit = () => { // the paper label: as few lines as still give big letters, three at most
+  const t = $('untuk'), d = $('dari'), room = 138, w = gift.to.split(' '), lebar = (e) => e.getComputedTextLength(), kata = (a, b) => w.slice(a, b).join(' ');
+  const muat = (e, wadah, dari, sampai) => { let s = dari; const terlebar = () => Math.max(...e.map(lebar)); wadah.setAttribute('font-size', s); while (s > sampai && terlebar() > room) wadah.setAttribute('font-size', --s); return s; };
+  const pendekkan = (e) => { while (e.textContent.length > 2 && lebar(e) > room) e.textContent = e.textContent.replace(/…$/, '').slice(0, -1).trimEnd() + '…'; }; // the whole name is in the sky anyway
+  const pasang = (L) => { t.replaceChildren(...L.map((s, i) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); e.textContent = s; e.setAttribute('x', 92); e.setAttribute('y', [[253], [241, 262], [237, 250.5, 264]][L.length - 1][i]); return e; })); return muat([...t.children], t, [31, 21, 15][L.length - 1], 9); };
+  const pilihan = [[gift.to]], rata = (b) => Math.max(...b.map((x) => x.length)); let dua = null, tiga = null;
+  for (let i = 1; i < w.length; i++) { const b = [kata(0, i), kata(i)]; if (!dua || rata(b) < rata(dua)) dua = b; for (let j = i + 1; j < w.length; j++) { const c = [kata(0, i), kata(i, j), kata(j)]; if (!tiga || rata(c) < rata(tiga)) tiga = c; } }
+  let baik = pilihan[0], besar = pasang(baik); if (besar < 21) for (const b of [dua, tiga]) if (b) { const s = pasang(b); if (s > besar) { besar = s; baik = b; } }
+  pasang(baik); [...t.children].forEach(pendekkan); d.textContent = gift.from ? 'dari ' + gift.from : ''; muat([d], d, 14, 10); pendekkan(d);
 };
 fit(); document.fonts?.ready.then(fit);
 
@@ -41,8 +45,9 @@ if (calm) { const f = sky.light.bind(sky); sky.light = (x, y, c, p, t, tau) => f
 
 // ---- the photo, if there is one: fetched while the rocket waits ----
 let foto = null, fotoGagal = '', fotoSiap = !gift.foto; const fotoJanji = gift.foto && ambil(gift.foto).then((f) => { sky.percik = new Percik(sky); foto = f; }).catch((e) => { console.error(e); fotoGagal = e.message === 'hilang' ? 'Tadinya ada fotonya juga, tapi udah kehapus. Foto cuma disimpan 30 hari.' : 'Ada fotonya juga, tapi nggak kebuka. Cek internet, terus muat ulang halamannya.'; }).finally(() => { fotoSiap = true; });
-const make = () => new Show(sky, sound, { foto, onFoto: () => { $('bacakan').textContent = gift.from ? `Foto dari ${gift.from} muncul di langit.` : 'Fotonya muncul di langit.'; },
-  name: gift.to, occ: gift.occ, pal: gift.pal, msg: gift.msg, from: gift.from, song: gift.song, musik,
+let lembut = false, geser = null; // lembut = the soft music box is already playing; geser = the faces on their way up
+const make = () => new Show(sky, sound, { foto, onFoto: (t) => { musik.play(gift.song, { at: t + 0.9, level: 0, vol: 0.62 }); lembut = true; $('bacakan').textContent = gift.from ? `Foto dari ${gift.from} muncul di langit.` : 'Fotonya muncul di langit.'; },
+  name: gift.to, occ: gift.occ, pal: gift.pal, msg: langit, from: gift.from, song: gift.song, musik,
   onMessage: (on) => { if (on) $('bacakan').textContent = gift.msg + (gift.from ? ' Dari ' + gift.from : ''); }, onEnd: finish, // for people who listen to the page
 });
 show = make();
@@ -122,17 +127,21 @@ function idle(now) { // someone far away is already celebrating
 
 let hemat = false;
 function mukaAkhir() { // the faces stay, above the last words
-  const p = sky.percik, a = foto.film[0].aspek, [, bawah] = sky.fromClient(0, $('habis').offsetTop + $('penutup').offsetTop - 8), [, atas] = sky.fromClient(0, Math.max(14, innerHeight * 0.03)), h = Math.min(atas - bawah, sky.unitsW * 0.9 / a, 51); if (h < 20) { p.on = false; return null; }
-  const k = [0, (atas + bawah) / 2, h * a, h]; p.tempatkan(k); return k;
+  const p = sky.percik, a = foto.film[0].aspek, [, bawah] = sky.fromClient(0, $('habis').offsetTop + $('penutup').offsetTop - 8), [, atas] = sky.fromClient(0, Math.max(14, innerHeight * 0.03)), h = Math.min(atas - bawah, sky.unitsW * 0.9 / a, 51); if (h < 17) return null;
+  const k = [0, (atas + bawah) / 2, h * a, h]; return k;
 }
 function finish() {
-  if (fotoGagal) $('hint').textContent = fotoGagal;
-  state = 'habis'; quietAt = clock.now() + 1.2; santaAt = clock.now() + 4; $('habis').hidden = false; hiss = null;
-  musik.play(gift.song, { at: clock.now() + 1.6, level: 0, vol: 0.62 }); // the song goes on softly, like a music box
-  if (foto) { const p = sky.percik, t = clock.now() + 0.9; p.kosong(); const k = mukaAkhir(); if (k) { const [, cy, w, h] = k; p.gaya = [GAYA[foto.gaya], GAYA[foto.gaya]]; if (natal) sky.natal.want = 0; Object.assign(p, { lahir: t, asal: [[-0.2, 0.12, 0], [0.22, 0.1, 0.1], [-0.12, -0.2, 0.2], [0.17, -0.16, 0.28]].map(([x, y, d]) => [x * w, cy + y * h, d]), on: true }); show.fw.flash(0, cy, C.gold, 0.6, t, 1); } }
+  if (fotoGagal) { $('hint').textContent = fotoGagal; $('hint').classList.add('penting'); }
+  document.body.classList.toggle('ada-foto', !!foto); const now = clock.now();
+  state = 'habis'; quietAt = now + 1.2; santaAt = now + 4; $('habis').hidden = false; $('kutip').scrollTop = 0; hiss = null;
+  if (!lembut) musik.play(gift.song, { at: now + 1.6, level: 0, vol: 0.62 }); // the song goes on softly, like a music box
+  if (!foto) return; const p = sky.percik, k = mukaAkhir(); if (natal) sky.natal.want = 0;
+  if (p.on && now < p.jatuh) { if (k) geser = { t: now, dari: p.ka.slice(), ke: k }; else p.jatuh = now; return; } // no room at all: they fall as gold
+  p.kosong(); if (!k) return; const t = now + 0.9, [, cy, w, h] = k; p.tempatkan(k); p.gaya = [GAYA[foto.gaya], GAYA[foto.gaya]]; Object.assign(p, { lahir: t, asal: [[-0.2, 0.12, 0], [0.22, 0.1, 0.1], [-0.12, -0.2, 0.2], [0.17, -0.16, 0.28]].map(([x, y, d]) => [x * w, cy + y * h, d]), on: true }); show.fw.flash(0, cy, C.gold, 0.6, t, 1);
 }
+function geserMuka(now) { const q = Math.min(1, (now - geser.t) / 1.5), e = q * q * q * (q * (q * 6 - 15) + 10); sky.percik.tempatkan(geser.dari.map((v, i) => v + (geser.ke[i] - v) * e)); if (q === 1) geser = null; }
 $('ulang').addEventListener('click', async () => {
-  await sound.unlock(); $('habis').hidden = true; musik.stop(); sky.clear(); sky.percik?.kosong(); bits = []; show = make(); state = 'main'; show.plan(clock.now() + 0.5);
+  await sound.unlock(); $('habis').hidden = true; lembut = false; geser = null; musik.stop(); sky.clear(); sky.percik?.kosong(); bits = []; show = make(); state = 'main'; show.plan(clock.now() + 0.5);
 });
 $('langit').addEventListener('pointerdown', (e) => {
   if (state !== 'main' && state !== 'habis') return;
@@ -152,11 +161,11 @@ function frame(now, dt) {
   }
   if (state === 'terbang') flight(now);
   if (state !== 'main' && state !== 'habis') drawBits(dt, glow); else if (bits.length) drawBits(dt, null);
-  show.update(now); musik.tick(now); if (natal) { sky.natal.beat = musik.lampu(now); sky.natal.place = state === 'tunggu' && innerWidth < innerHeight ? [-sky.unitsW * 0.32, 43] : null; } // the moon waits beside the rocket, not behind the title
+  show.update(now); musik.tick(now); if (geser) geserMuka(now); if (natal) { sky.natal.beat = musik.lampu(now); sky.natal.place = state === 'tunggu' && innerWidth < innerHeight ? [-sky.unitsW * 0.32, 43] : null; } // the moon waits beside the rocket, not behind the title
   show.sparkler(now); const p = sky.percik;
   if (p && !hemat && show.live && now > show.t0 + show.mukaAt - 2.6) { hemat = true; if (sky.stage.scale < 0.6) p.hemat(12000); } // a phone that had to make the picture smaller gets fewer, bigger sparks
   sky.render(now, { exposure: 1.3 + (calm ? 0 : show.silau(now)) });
 }
 const dash = (left) => { let s = '', d = 0; while (d < left) { s += '3 5 '; d += 8; } return s + '0 9999'; };
 
-start({ sky, sound, clock, frame, onResize: (f) => { sky.resize(f); sizeP(); fit(); if (foto && state === 'habis') mukaAkhir(); }, extra: { get show() { return show; }, get foto() { return foto; }, fotoJanji, finish, get state() { return state; } } });
+start({ sky, sound, clock, frame, onResize: (f) => { sky.resize(f); sizeP(); fit(); if (foto && state === 'habis' && sky.percik.on) { const k = mukaAkhir(); geser = null; if (k) sky.percik.tempatkan(k); } }, extra: { get show() { return show; }, get foto() { return foto; }, fotoJanji, finish, get state() { return state; } } });

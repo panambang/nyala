@@ -34,7 +34,7 @@
   <form id="form" autocomplete="off" novalidate>
     <div class="baris">
       <label for="untuk">Untuk</label>
-      <input id="untuk" name="untuk" maxlength="240" placeholder="nama temanmu" autocapitalize="words" enterkeyhint="done" spellcheck="false" aria-describedby="bantu-untuk">
+      <input id="untuk" name="untuk" maxlength="1250" placeholder="nama temanmu" autocapitalize="words" enterkeyhint="done" spellcheck="false" aria-describedby="bantu-untuk">
       <p class="bantu" id="bantu-untuk">Boleh banyak nama, pisahkan pakai koma.</p>
     </div>
     <fieldset class="baris"><legend>Acara</legend>
@@ -48,18 +48,19 @@
     </fieldset>
     <div class="baris">
       <div class="dua"><label for="pesan">Ucapan</label><button type="button" class="ide" id="ide">Ide lain</button></div>
-      <textarea id="pesan" name="pesan" spellcheck="false" rows="3" maxlength="140" placeholder="jadi kembang api juga, setelah namanya"></textarea>
+      <textarea id="pesan" name="pesan" spellcheck="false" rows="3" maxlength="1000" placeholder="jadi kembang api juga, setelah namanya" aria-describedby="nasib"></textarea>
+      <div class="ukuran"><p class="bantu" id="nasib"></p><p class="bantu" id="hitung" aria-hidden="true"></p></div>
     </div>
     <div class="baris">
       <label for="dari">Dari</label>
-      <input id="dari" name="dari" maxlength="24" placeholder="namamu" autocapitalize="words" enterkeyhint="done" spellcheck="false">
+      <input id="dari" name="dari" maxlength="40" placeholder="namamu" autocapitalize="words" enterkeyhint="done" spellcheck="false">
     </div>
     <div class="baris" id="b-foto">
       <p class="judul" id="judul-foto">Foto <span>(boleh nggak)</span></p>
-      <a class="tambah" id="tambah" href="foto.html?ucapan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5h4L8.5 5h7L17 7.5h4v11.5H3z"/><circle cx="12" cy="13" r="3.6"/></svg><span><b>Tambah foto</b> Muka kalian meledak di langit, habis ucapannya.</span></a>
+      <a class="tambah" id="tambah" href="foto.html?ucapan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5h4L8.5 5h7L17 7.5h4v11.5H3z"/><circle cx="12" cy="13" r="3.6"/></svg><span><b>Tambah foto</b> Muka kalian meledak di langit, jadi penutupnya.</span></a>
       <div class="terpasang" id="terpasang" hidden>
         <canvas id="mini" width="128" height="160" role="img" aria-label="Fotonya, digambar dari percikan"></canvas>
-        <div><p>Muncul di langit, habis ucapannya.</p><p class="bantu">Dikunci dulu di HP ini, terus disimpan online 30 hari. Kuncinya cuma ada di link.</p><div class="dua"><a class="ide" href="foto.html?ucapan">Ganti</a><button type="button" class="ide" id="hapus">Hapus</button></div></div>
+        <div><p>Muncul di langit paling akhir, habis kembang api gede-gedean.</p><p class="bantu">Dikunci dulu di HP ini, terus disimpan online 30 hari. Kuncinya cuma ada di link.</p><div class="dua"><a class="ide" href="foto.html?ucapan">Ganti</a><button type="button" class="ide" id="hapus">Hapus</button></div></div>
       </div>
     </div>
     <p class="salah" id="salah" role="alert"></p>

@@ -22,7 +22,7 @@ const situs = /github\.io$/.test(location.hostname) ? location.host + location.p
 const tahun = musimTahunBaru(), alamat = () => 'https://' + situs + (/github\.io/.test(situs) ? '.html' : '');
 let fase = '', gaya = 'emas', teks = tahun ? `HAPPY NEW YEAR ${tahun}` : '', film = [], fps = FPS, show = null, bunyi = null, bunyiAt = 0;
 const kini = () => clock.now(), nanti = (d, fn) => { const f = fase; setTimeout(() => { if (fase === f) fn(); }, d * 1000); };
-if (ucapan) { document.title = 'Foto buat ucapan | Nyala'; $('p-awal').querySelector('h1').textContent = 'Foto buat ucapan'; $('p-awal').querySelector('p').textContent = 'Muka kalian muncul di langit temanmu, habis ucapannya.'; $('pulang').href = 'kirim.html'; $('pulang').setAttribute('aria-label', 'Kembali ke ucapan'); }
+if (ucapan) { document.title = 'Foto buat ucapan | Nyala'; $('p-awal').querySelector('h1').textContent = 'Foto buat ucapan'; $('p-awal').querySelector('p').textContent = 'Muka kalian muncul di langit temanmu, paling akhir, jadi penutupnya.'; $('pulang').href = 'kirim.html'; $('pulang').setAttribute('aria-label', 'Kembali ke ucapan'); }
 function ke(f) { fase = document.body.dataset.fase = f; document.body.classList.remove('bisa-lewat'); $('petunjuk').textContent = { kamera: 'Gerak dikit! Itu kamu, dari percikan.', atur: 'Geser dan cubit biar mukanya pas.' }[f] || ''; }
 const aba = (t, kata) => { const a = $('aba'); a.className = 'slab'; a.textContent = t; void a.offsetWidth; a.classList.toggle('kata2', !!kata); if (t) a.classList.add('main'); };
 
