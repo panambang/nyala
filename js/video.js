@@ -10,17 +10,17 @@ const FPS = 30, W = 720, H = 1280, SR = 48000;
 const AAC = { codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 2, bitrate: 160000 };
 const napas = () => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); }); // let the page breathe, also when it is in the background
 
-let cek; // can this browser do it? asked once
-export function bisa() {
-  return cek ||= (async () => {
+const cek = new Map(); // can this browser do it? asked once per size
+export function bisa(w = W, h = H) {
+  const kunci = w + 'x' + h; if (!cek.has(kunci)) cek.set(kunci, (async () => {
     if (!('VideoEncoder' in window && 'AudioEncoder' in window && 'VideoFrame' in window && window.OfflineAudioContext)) return null;
     try {
       if (!(await AudioEncoder.isConfigSupported(AAC)).supported) return null;
       for (const codec of ['avc1.64001f', 'avc1.4d001f', 'avc1.42e01f', 'avc1.42001f']) for (const hardwareAcceleration of ['prefer-hardware', 'no-preference']) {
-        const c = { codec, width: W, height: H, bitrate: 4.2e6, framerate: FPS, hardwareAcceleration, avc: { format: 'avc' } }; if ((await VideoEncoder.isConfigSupported(c)).supported) return c;
+        const c = { codec, width: w, height: h, bitrate: 4.2e6, framerate: FPS, hardwareAcceleration, avc: { format: 'avc' } }; if ((await VideoEncoder.isConfigSupported(c)).supported) return c;
       }
     } catch { /* not this one */ } return null;
-  })();
+  })()); return cek.get(kunci);
 }
 
 // ---- sound: the same show, played into a file at many times normal speed ----
@@ -31,9 +31,11 @@ async function suaranya(opsi, lebar) {
   const luar = Object.create(s, { t: { value: -1e5 } }), musik = new Musik(s), show = new Potret(langit, luar, { ...opsi, musik }).plan(0); // the show's own clock stays off, so no phone buzzes
   // notes are made just before they sound: a finished note costs nothing, a waiting one does
   let i = 0; const sampai = (t) => { while (i < show.ev.length && show.ev[i].go <= t) show.ev[i++].run(); while (musik.on && musik.next < t) { musik.step(musik.i++, musik.next); musik.next += (0.25 * musik.S.q) / musik.tempo; if (musik.i >= musik.steps) musik.on = false; } };
-  if (ctx.suspend) { for (let t = LANGKAH; t < LAMA; t += LANGKAH) ctx.suspend(t).then(() => { sampai(t + LANGKAH + 0.1); ctx.resume(); }); sampai(LANGKAH + 0.1); } else sampai(1e9);
-  return ctx.startRendering();
+  return cepat(ctx, LAMA, sampai);
 }
+function cepat(ctx, lama, sampai) { if (ctx.suspend) { for (let t = LANGKAH; t < lama; t += LANGKAH) ctx.suspend(t).then(() => { sampai(t + LANGKAH + 0.1); ctx.resume(); }); sampai(LANGKAH + 0.1); } else sampai(1e9); return ctx.startRendering(); }
+// any list of sounds: [{ t, fn(sound, t) }]
+export async function suaraDari(lama, daftar) { const ctx = new OfflineAudioContext(2, Math.ceil(lama * SR), SR), s = new Sound(ctx), L = [...daftar].sort((a, b) => a.t - b.t); let i = 0; return cepat(ctx, lama, (t) => { while (i < L.length && L[i].t <= t) { const e = L[i++]; e.fn(s, e.t); } }); }
 
 // ---- the file ----
 const teks = (s) => [...s].map((c) => c.charCodeAt(0)), u8 = (...v) => v, u16 = (v) => [(v >> 8) & 255, v & 255], u32 = (v) => [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255];
@@ -45,6 +47,7 @@ const runs = (list) => { const o = []; for (const v of list) { if (o.length && o
 
 // v, a = { chunks: [{ data, key, ts, dur }], desc }; times in microseconds, chunks in the order they were made
 export function mp4(v, a) {
+  const W = v.w || 720, H = v.h || 1280;
   const VT = 90000, us = (x, r) => Math.round(x * r / 1e6), jalur = [{ ...v, rate: VT, kind: 'vide' }, { ...a, rate: SR, kind: 'soun' }];
   for (const j of jalur) {
     const ts = j.chunks.map((c) => us(c.ts, j.rate)), urut = [...ts].sort((x, y) => x - y); j.dts = urut.map((t) => t - urut[0]); // decoding goes in order; showing may differ
@@ -86,13 +89,19 @@ export function bikinVideo(opsi, cara) { const j = terakhir.catch(() => {}).then
 async function buat(opsi, { maju = () => {}, henti, cap = '' } = {}) {
   const cekHenti = () => { if (henti?.aborted) throw new DOMException('batal', 'AbortError'); }, cfg = await bisa(); cekHenti(); if (!cfg) throw new Error('tidak-bisa'); kanvas(); const { c, sky } = studio;
   const kunci = [musimTahunBaru(), barisan(opsi.teks || '', 1.15).length].join(); if (nada.kunci !== kunci) nada = { kunci, pcm: suaranya(opsi, sky.unitsW) }; const suara = nada.pcm; suara.catch(() => { nada = {}; }); // the sound stays the same when only the colours change
-  const V = { chunks: [], desc: null }, A = { chunks: [], desc: null }; let gagal = null;
+  sky.clear(); sky.percik.kosong(); sky.cap(cap); const show = new Potret(sky, DIAM, { ...opsi, sampul: true }).plan(0);
+  try { return await rangkai({ canvas: c, lama: LAMA, cfg, suara, maju, cekHenti, gambar: (T) => { show.jalan(T); show.sparkler(T); const akhir = Math.min(1, Math.max(0, (LAMA - T) / 0.7)); sky.dim = 0.12 + 0.88 * akhir; sky.render(T, { exposure: 1.3 + show.silau(T) }); } }); }
+  finally { sky.clear(); sky.percik.kosong(); }
+}
+// picture by picture into one file: gambar(T) draws the canvas at moment T, suara = promise of the finished sound
+export async function rangkai({ canvas: c, lama, cfg, gambar, suara, maju = () => {}, cekHenti = () => {} }) {
+  const V = { chunks: [], desc: null, w: cfg.width, h: cfg.height }, A = { chunks: [], desc: null }; let gagal = null;
   const tampung = (X) => (k, meta) => { const data = new Uint8Array(k.byteLength); k.copyTo(data); X.chunks.push({ data, key: k.type === 'key', ts: k.timestamp, dur: k.duration }); const d = meta?.decoderConfig?.description; if (d && !X.desc) X.desc = new Uint8Array(ArrayBuffer.isView(d) ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : d.slice(0)); };
   const ae = new AudioEncoder({ output: tampung(A), error: (e) => { gagal = e; } }), ve = new VideoEncoder({ output: tampung(V), error: (e) => { gagal = e; } });
   try {
-    ve.configure(cfg); sky.clear(); sky.percik.kosong(); sky.cap(cap); const show = new Potret(sky, DIAM, { ...opsi, sampul: true }).plan(0), N = Math.floor(LAMA * FPS);
+    ve.configure(cfg); const N = Math.floor(lama * FPS);
     for (let f = 0; f < N; f++) {
-      const T = f / FPS; if (gagal) throw gagal; cekHenti(); show.jalan(T); show.sparkler(T); const akhir = Math.min(1, Math.max(0, (LAMA - T) / 0.7)); sky.dim = 0.12 + 0.88 * akhir; sky.render(T, { exposure: 1.3 + show.silau(T) });
+      const T = f / FPS; if (gagal) throw gagal; cekHenti(); gambar(T);
       const fr = new VideoFrame(c, { timestamp: Math.round(f * 1e6 / FPS), duration: Math.round(1e6 / FPS), alpha: 'discard' }); ve.encode(fr, { keyFrame: f % 60 === 0 }); fr.close();
       maju(0.05 + 0.93 * (f / N)); await napas(); while (ve.encodeQueueSize > 3 && !gagal) await new Promise((r) => setTimeout(r, 4));
     }
@@ -100,7 +109,7 @@ async function buat(opsi, { maju = () => {}, henti, cap = '' } = {}) {
     for (let i = 0; i < L.length; i += blok) { const n = Math.min(blok, L.length - i), d = new Float32Array(n * 2); d.set(L.subarray(i, i + n)); d.set(R.subarray(i, i + n), n); const a = new AudioData({ format: 'f32-planar', sampleRate: SR, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i / SR * 1e6), data: d }); ae.encode(a); a.close(); }
     await Promise.all([ve.flush(), ae.flush()]); if (gagal) throw gagal; if (!V.desc) throw new Error('tanpa-avcC'); if (!A.desc) A.desc = Uint8Array.from([0x11, 0x90]); // 48 kHz, stereo
     maju(1); return mp4(V, A);
-  } finally { for (const e of [ae, ve]) if (e.state !== 'closed') e.close(); sky.clear(); sky.percik.kosong(); }
+  } finally { for (const e of [ae, ve]) if (e.state !== 'closed') e.close(); }
 }
 
 // ---- other browsers: film the page while the show plays ----

@@ -15,7 +15,11 @@ header p{font-size:17px;color:#e9d9b3;margin-top:2px;text-shadow:0 0 10px #070a1
 /* the long boxes on top: a photo in sparks, and how long until midnight */
 .kotak.lebar{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;color:#fff}
 #mundur{--sisi:#1c3f8f;background:repeating-linear-gradient(115deg,#2c5fd0 0 14px,#2555bf 14px 28px);outline-color:var(--kertas)}
-#foto{--sisi:#4a3410;padding-block:8px;color:var(--kertas);background:radial-gradient(70% 130% at 84% 50%,#2b2238,#120d16 75%);outline-color:var(--kuning)}#foto h2{color:var(--kuning);text-shadow:none}#foto svg{flex:none;width:92px}
+/* the two dark ones share a row: light and photo */
+.berdua{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:inherit;align-items:stretch}
+.kotak.kecil{grid-column:auto;gap:6px;padding:11px 10px 11px 14px;color:var(--kertas);outline-color:var(--kuning)}.berdua .kotak.kecil h2{color:var(--kuning);text-shadow:none;font-size:clamp(13px,3.75vw,16.5px);line-height:1.16;margin:0}.berdua .kotak.kecil p{font-size:13px;line-height:1.2;margin-top:4px}.kotak.kecil svg{flex:none;width:clamp(42px,12.4vw,56px)}
+#foto{--sisi:#4a3410;background:radial-gradient(80% 110% at 80% 50%,#2b2238,#120d16 75%)}
+#lukis{--sisi:#3a1c0a;background:radial-gradient(80% 110% at 80% 50%,#5a2b0c,#160b08 78%)}
 .kotak.lebar span{flex:1}.kotak.lebar h2{font-size:clamp(17px,5vw,21px);min-height:0;margin:0 0 3px;text-wrap:balance}#mundur h2{text-shadow:0 2px 0 #17336f}.kotak.lebar p{margin:0;font-size:14px;text-wrap:balance}
 #sisa{flex:none;font-size:clamp(25px,7.6vw,34px);line-height:1;color:var(--kuning);text-shadow:0 2px 0 #17336f;white-space:nowrap}#sisa i{display:inline-block;width:.68em;font-style:normal;text-align:center}#sisa i.titik{width:.34em}
 .kotak svg{width:100%;height:auto;display:block}
@@ -28,9 +32,9 @@ header p{font-size:17px;color:#e9d9b3;margin-top:2px;text-shadow:0 0 10px #070a1
 @media(min-aspect-ratio:4/5){.etalase{grid-template-columns:repeat(2,minmax(0,212px))}}
 @media(max-height:760px) and (orientation:portrait){#mundur p{display:none}.kotak:not(.lebar) svg:not(.salju){width:72%;margin:0 auto}.kotak:not(.lebar) h2{font-size:20px;margin-top:2px}.etalase{gap:20px}.kotak p{font-size:14px}}
 /* a wide window: the long boxes beside the two stalls, so the sky stays free */
-@media(min-width:900px) and (min-height:561px){.etalase{grid-template-columns:400px 212px 212px;gap:22px 26px}.kotak.lebar{grid-column:1}.kotak:not(.lebar){grid-row:1/span 2}#foto{grid-row:1;align-self:end}#mundur{grid-row:2}#foto:has(+#mundur[hidden]){grid-row:2}}
+@media(min-width:900px) and (min-height:561px){.etalase{grid-template-columns:400px 212px 212px;gap:22px 26px}.kotak.lebar{grid-column:1}.kotak:not(.lebar){grid-row:1/span 2}.berdua{grid-row:1;grid-column:1;align-self:end}.kotak.kecil{grid-column:auto}#mundur{grid-row:2}.berdua:has(+#mundur[hidden]){grid-row:2}}
 @media(orientation:landscape) and (max-height:560px){
   header{left:16px;right:496px;top:24px}.ada-langit header{top:41svh}
-  .etalase{left:auto;bottom:22px;padding-right:76px;align-items:stretch;grid-template-columns:186px 186px}.kotak.lebar{position:fixed;left:20px;right:500px;bottom:22px;padding:12px 14px}#foto{padding-block:6px}#foto svg{width:58px}.kotak.lebar:not([hidden])~#mundur:not([hidden]){bottom:22px}#foto:has(~#mundur:not([hidden])){bottom:98px}.kotak.lebar p{display:none}.kotak.lebar h2{font-size:17px}#sisa{font-size:25px}.kotak{padding:8px 10px 10px}.kotak svg{width:62%;margin:0 auto}.kotak h2{font-size:18px;min-height:0}.kotak p{font-size:14px}
+  .etalase{left:auto;bottom:22px;padding-right:76px;align-items:stretch;grid-template-columns:186px 186px}#mundur,.berdua{position:fixed;left:20px;right:500px;bottom:22px}#mundur{padding:12px 14px}.kotak.kecil{padding:7px 8px 7px 13px}.kotak.kecil svg{width:46px;margin:0}.berdua:has(+#mundur:not([hidden])){bottom:98px}.kotak.lebar p{display:none}.kotak.lebar h2{font-size:17px}.berdua .kotak.kecil h2{font-size:13.5px}#sisa{font-size:25px}.kotak{padding:8px 10px 10px}.kotak svg{width:62%;margin:0 auto}.kotak h2{font-size:18px;min-height:0}.kotak p{font-size:14px}
 }
 @media(max-height:620px) and (orientation:portrait){.kotak:not(.lebar) svg:not(.salju){width:58%}.kotak:not(.lebar) h2{font-size:18px}}

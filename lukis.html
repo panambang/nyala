@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lukis cahaya | Nyala</title>
+<meta name="description" content="Tulis di udara pakai kembang api tetes atau senter HP. Garisnya nempel di layar, jadi foto dan video yang siap dikirim.">
+<meta property="og:title" content="Lukis cahaya">
+<meta property="og:description" content="Tulis di udara pakai kembang api atau senter. Garisnya nempel di layar.">
+<meta property="og:image" content="https://panambang.github.io/nyala/img/pratinjau-lukis.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#070a14">
+<link rel="icon" href="img/ikon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/alfa-slab-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/nyala.css">
+<link rel="stylesheet" href="css/foto.css">
+<link rel="stylesheet" href="css/lukis.css">
+</head>
+<body class="layar" data-fase="awal">
+<canvas class="langit" id="langit" aria-hidden="true"></canvas>
+<video id="kam" muted playsinline aria-hidden="true" tabindex="-1"></video>
+<div id="kilat" aria-hidden="true"></div>
+<p id="aba" class="slab" aria-hidden="true"></p>
+<p id="petunjuk" role="status"></p>
+
+<section class="panel" id="p-awal">
+  <h1>Lukis cahaya</h1>
+  <p>Tulis di udara pakai kembang api tetes atau senter HP. Garisnya nempel di layar.</p>
+  <div class="aksi"><button class="tombol" id="buka" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5h4L8.5 5h7L17 7.5h4v11.5H3z"/><circle cx="12" cy="13" r="3.6"/></svg>Buka kamera</button><button class="tombol polos" id="pakai-jari" type="button">Pakai jari</button></div>
+  <p class="kecil" id="info-awal">Semuanya tetap di HP ini, nggak dikirim ke mana pun.</p>
+</section>
+
+<section class="panel" id="p-kamera">
+  <div class="gaya" role="group" aria-label="Warna garis"><button type="button" data-gaya="emas">Emas</button><button type="button" data-gaya="asli">Asli</button><button type="button" data-gaya="rame">Rame</button></div>
+  <div class="jepretan">
+    <button class="alat" id="kilatan" type="button" aria-pressed="true" aria-label="Kilat di akhir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13.500 2.500L5 13.500h6l-1 8L19 10h-6z"/><path class="coret" d="M4 3l16 18" stroke-linecap="round"/></svg></button>
+    <button id="jepret" type="button" aria-label="Mulai melukis"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="jalur"/><circle cx="50" cy="50" r="46" class="isi" pathLength="100"/></svg><i></i></button>
+    <button class="alat" id="balik" type="button" aria-label="Ganti kamera depan atau belakang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.500-3.500L3 10M4 13a8 8 0 0 0 14.500 3.500L21 14M3 5v5h5M21 19v-5h-5"/></svg></button>
+  </div>
+</section>
+
+<section class="panel" id="p-jari">
+  <div class="gaya" role="group" aria-label="Warna garis"><button type="button" data-gaya="emas">Emas</button><button type="button" data-gaya="asli">Asli</button><button type="button" data-gaya="rame">Rame</button></div>
+  <div class="aksi"><button class="tombol" id="selesai" type="button">Selesai</button><button class="tombol polos" id="hapus" type="button">Hapus</button></div>
+</section>
+
+<section id="p-jadi">
+  <div class="kartu" id="kartu" data-lihat="foto"><button type="button" id="dengar" aria-label="Putar video dengan suara"></button></div>
+  <div class="samping">
+    <h2 id="status" role="status"></h2>
+    <div class="gaya dua" role="group" aria-label="Yang dikirim"><button type="button" data-lihat="foto">Foto</button><button type="button" data-lihat="video">Video</button></div>
+    <div class="aksi" id="kirim-simpan"><button class="tombol wa" id="kirim" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.500 7.500L12 3l4.500 4.500M5 13v7h14v-7"/></svg>Kirim</button><a class="tombol polos" id="simpan">Simpan</a></div>
+    <div class="aksi" id="ulangi" hidden><button class="tombol" id="coba-lagi" type="button">Coba lagi</button></div>
+    <div class="ubah"><div class="gaya" role="group" aria-label="Warna garis"><button type="button" data-gaya="emas">Emas</button><button type="button" data-gaya="asli">Asli</button><button type="button" data-gaya="rame">Rame</button></div><button class="kata" id="cermin" type="button">Balik</button></div>
+    <button class="tombol kuning" id="lagi" type="button">Lukis lagi</button>
+  </div>
+</section>
+
+<a class="bulat" id="pulang" href="./" aria-label="Ke halaman depan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<button class="bulat" id="suara" type="button" aria-pressed="false" aria-label="Matikan suara">
+  <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></svg>
+  <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+</button>
+<noscript><div class="maaf"><h1>Butuh JavaScript</h1><p>Nyalakan JavaScript di browser kamu, lalu buka lagi.</p></div></noscript>
+<script type="module" src="js/lukis.js"></script>
+</body>
+</html>

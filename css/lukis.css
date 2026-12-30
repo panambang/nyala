@@ -1,0 +1,28 @@
+/* on top of foto.css: the same panels, with the camera in a fixed frame */
+[data-fase=jari] #p-jari{transform:none;opacity:1;visibility:visible;transition-delay:0s}
+[data-fase=pose] #p-kamera{opacity:0}
+body:is([data-fase=kamera],[data-fase=hitung],[data-fase=rekam],[data-fase=pose]){background:#020306}
+#p-kamera{padding-top:40px;background:linear-gradient(transparent,rgb(2 3 6/.72) 60%)}
+#p-jari{padding-top:30px;background:linear-gradient(transparent,rgb(7 10 20/.8) 60%)}#p-jari .gaya{transition:opacity .3s}.menggambar #p-jari{opacity:.25;pointer-events:none}.menggambar #p-jari>*{pointer-events:none}
+.alat .coret{display:none}#kilatan[aria-pressed=false]{color:#b9ab8b}#kilatan[aria-pressed=false] .coret{display:block}#kilatan[aria-pressed=true]{background:var(--kuning);color:var(--tinta)}
+[data-fase=pose] .bulat{opacity:0;pointer-events:none}
+:is([data-fase=rekam],[data-fase=pose]) .panel{background:none}
+/* a tap anywhere is hard from two metres away, so the words are big */
+[data-fase=rekam] #petunjuk{font-size:19px}
+#aba.kata2{bottom:auto;top:34svh}
+#aba.kata3{font-size:min(12.5vw,13svh);top:auto;bottom:max(26px,5svh)}#aba.kata3.main{animation:muncul .25s both}
+/* the screen as a flash */
+#kilat.nyala{opacity:1;animation:none}
+/* the result: photo or video in the same card */
+.kartu.lebar{aspect-ratio:16/9;height:auto;width:min(100%,calc((100svh - 330px)*16/9))}
+.kartu img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.kartu[data-lihat=foto] :is(canvas,video),.kartu[data-lihat=video] img,.kartu[data-lihat=foto] #dengar{visibility:hidden}.kartu[data-lihat=foto]::after{display:none}
+.kartu[data-lihat=video].kosong img{visibility:visible;filter:brightness(.35)}
+.kartu[data-lihat=video].belum img{visibility:visible}
+.gaya.dua{grid-template-columns:1fr 1fr;width:min(230px,100%)}
+#lagi{width:100%;min-height:50px}.ubah.sendiri{grid-template-columns:1fr}.ubah.sendiri .kata{display:none}
+.kartu{height:min(100%,calc((100vw - 120px)*16/9))}
+@media(max-height:680px) and (orientation:portrait){.samping{gap:9px}.samping .tombol{min-height:46px}#lagi{min-height:46px}}
+@media(orientation:landscape){.kartu.lebar{width:min(100%,560px,calc((100svh - 60px)*16/9))}#p-jadi:has(.lebar){grid-template-columns:minmax(0,1fr) minmax(0,340px)}}
+@media(orientation:landscape) and (max-height:560px){#p-jari{left:auto;right:0;top:0;width:190px;align-content:center;padding:70px 14px 14px;background:none}#p-jari .aksi{grid-template-columns:1fr}#p-jadi{padding-inline:66px 18px;gap:20px}}
+@media(prefers-reduced-motion:reduce){#aba.kata3.main{animation:none;opacity:1}}

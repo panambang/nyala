@@ -23,6 +23,12 @@ for (let i = 0; i < 18; i++) { // the burst printed on the first box
   }
 }
 
+{ // the line of light on the other one: a heart drawn in one go, the sparkler is still at its end
+  const garis = (d, w, c, o = 1) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('stroke-width', w); p.setAttribute('stroke', c); p.setAttribute('opacity', o); $('coretan').append(p); }, hati = 'M50 84C30 66 10 52 11 32 12 12 38 8 49 29 58 6 88 8 90 31 91 46 80 58 67 68';
+  garis(hati, 17, '#ff9a1f', 0.16); garis(hati, 10, '#ffa62e', 0.42); garis(hati, 5.5, '#ffd97c'); garis(hati, 2.6, '#fffdf3'); const ekor = (x, y, n, r0, r1, w, c) => { for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + 0.2, r = r1 * (i % 2 ? 1 : 0.66); garis(`M${(x + Math.cos(a) * r0).toFixed(1)} ${(y + Math.sin(a) * r0).toFixed(1)}L${(x + Math.cos(a) * r).toFixed(1)} ${(y + Math.sin(a) * r).toFixed(1)}`, w, c); } };
+  ekor(67, 68, 14, 3, 19, 1.7, '#ffe3a0'); for (const [x, y] of [[14, 22], [30, 14], [72, 12], [88, 42], [22, 55], [38, 74]]) ekor(x, y, 5, 4, 9, 1.1, '#ffc65c'); garis('M67 68h.01', 9, '#fffdf3');
+}
+
 const kotakMundur = $('mundur'), detik = () => { // the long box: time left until midnight
   const ms = Date.now(), t = malamTahunBaru(ms, zonaSini()), sisa = Math.ceil((t.at - ms) / 1000), p2 = (v) => String(v).padStart(2, '0'); kotakMundur.hidden = sisa > 31 * 86400;
   const teks = sisa > 0 ? `${p2(Math.floor(sisa / 3600))}:${p2(Math.floor(sisa / 60) % 60)}:${p2(sisa % 60)}` : `${t.tahun}!`, el = $('sisa'); if (el.children.length !== teks.length) el.replaceChildren(...[...teks].map((c) => Object.assign(document.createElement('i'), { className: c === ':' ? 'titik' : '' })));

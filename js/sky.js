@@ -209,7 +209,10 @@ export class Sky {
     if (nat) nat.uniforms(this.pComp); else this.pComp.f('uX', 0).f('uMoon', 0, 0, 1, 0).f('uZ', 0, 0, 0, 1).tex('tZ', 5, this.pier);
     st.quad();
     nat?.snow(t, L, LC);
-    if (this.label) { const [tex, w] = this.label, l = Math.min(0.62, w / st.w); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); this.pCap.use().tex('t', 0, tex).f('uB', 0.5 - l / 2, 0.0115, l, (l * st.w * 0.1) / st.h); gl.bindVertexArray(st.vao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.BLEND); }
+    this.tulisCap();
+  }
+  tulisCap() {
+    const st = this.stage, gl = this.gl; if (this.label) { const [tex, w] = this.label, l = Math.min(0.62, w / st.w); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); this.pCap.use().tex('t', 0, tex).f('uB', 0.5 - l / 2, 0.0115, l, (l * st.w * 0.1) / st.h); gl.bindVertexArray(st.vao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.BLEND); }
   }
 
   // a small line of words at the very bottom, for videos
@@ -218,6 +221,6 @@ export class Sky {
     this.pCap ||= program(gl, `#version 300 es
       uniform vec4 uB; out vec2 k; void main(){ k=vec2(gl_VertexID&1,gl_VertexID>>1); gl_Position=vec4((uB.xy+k*uB.zw)*2.-1.,0.,1.); }`, `#version 300 es
       precision highp float; in vec2 k; out vec4 o; uniform sampler2D t; void main(){ vec4 c=texture(t,k); o=vec4(c.rgb*c.a,c.a); }`);
-    this.label = [this.stage.canvasTexture(c, this.label?.[0]), 0.62 * this.stage.w];
+    this.label = [this.stage.canvasTexture(c, this.label?.[0]), 0.62 * Math.min(this.stage.w, this.stage.h * 0.85)];
   }
 }

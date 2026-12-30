@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nyala: kembang api dan petasan di HP</title>
-<meta name="description" content="Ubah foto jadi kembang api, hitung mundur tahun baru bareng, kirim kembang api yang menulis nama temanmu, atau cari siapa yang kena petasan.">
+<meta name="description" content="Tulis di udara pakai cahaya, ubah foto jadi kembang api, hitung mundur tahun baru bareng, kirim kembang api yang menulis nama temanmu, atau cari siapa yang kena petasan.">
 <meta property="og:title" content="Nyala">
 <meta property="og:description" content="Kembang api dan petasan, tapi di HP.">
 <meta property="og:image" content="https://panambang.github.io/nyala/img/pratinjau.jpg">
@@ -24,10 +24,16 @@
 <canvas class="langit" id="langit" aria-hidden="true"></canvas>
 <header><h1>Nyala</h1><p>Kembang api dan petasan, tapi di HP.</p></header>
 <nav class="etalase" aria-label="Pilihan">
-  <a class="kotak lebar" id="foto" href="foto.html">
-    <span><h2>Foto jadi kembang api</h2><p>Muka kalian meledak di langit.</p></span>
-    <svg viewBox="0 0 120 92" aria-hidden="true" id="muka"></svg>
-  </a>
+  <div class="berdua">
+    <a class="kotak lebar kecil" id="lukis" href="lukis.html">
+      <span><h2>Lukis cahaya</h2><p>Tulis di udara.</p></span>
+      <svg viewBox="0 0 100 92" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" id="coretan"></svg>
+    </a>
+    <a class="kotak lebar kecil" id="foto" href="foto.html">
+      <span><h2>Foto jadi kembang api</h2></span>
+      <svg viewBox="42 6 80 80" aria-hidden="true" id="muka"></svg>
+    </a>
+  </div>
   <a class="kotak lebar" id="mundur" href="mundur.html" hidden>
     <span><h2>Hitung mundur</h2><p>Pas jam 12, semua HP meledak bareng.</p></span>
     <b class="slab" id="sisa" aria-hidden="true"></b>
