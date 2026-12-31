@@ -3,13 +3,13 @@ import { Show, Clock } from './show.js';
 import { C } from './fireworks.js';
 import { Sound, buzz } from './audio.js';
 import { Musik } from './lagu.js';
-import { decode, encode, normal, pembuka } from './payload.js';
+import { decode, normal, pembuka } from './payload.js';
 import { Percik, GAYA, bingkai } from './percik.js';
 import { ambil } from './titip.js';
 import { start, soundButton, pauseWhenHidden, stayAwake, sorry, calm } from './loop.js';
 
 const $ = (id) => document.getElementById(id);
-const gift = decode(location.hash) || normal({ to: 'Kamu', from: '', msg: location.hash.length > 8 ? 'Linknya kepotong di jalan. Minta temanmu kirim ulang, ya.' : 'Link ini kosong. Bikin punyamu sendiri, yuk.', occ: 'tahunbaru', pal: 'rame' });
+const gift = decode(location.hash) || normal({ to: 'Kamu', from: '', msg: location.hash.length > 8 ? 'Linknya kepotong di jalan. Minta temanmu kirim ulang, ya.' : 'Link ini kosong. Minta temanmu kirim ulang, ya.', occ: 'tahunbaru', pal: 'rame' });
 const langit = pembuka(gift.msg), panjang = langit !== gift.msg; // a long wish: its first sentences explode, all of it waits on paper at the end
 
 // ---- write the label ----
@@ -18,10 +18,8 @@ $('kutip').hidden = !gift.msg; $('isi').textContent = gift.msg; $('ttd').textCon
 if (panjang) { document.body.classList.add('ada-surat'); Object.entries({ tabindex: 0, role: 'region', 'aria-label': gift.from ? 'Surat dari ' + gift.from : 'Suratnya' }).forEach((a) => $('kutip').setAttribute(...a)); }
 $('penutup').textContent = { natal: `Selamat Natal, ${gift.to}!`, tahunbaru: `Selamat tahun baru, ${gift.to}!`, ultah: `Selamat ulang tahun, ${gift.to}!`, bebas: `Buat ${gift.to}.` }[gift.occ];
 $('penutup').classList.toggle('sempit', [...gift.to].length > 32);
-$('balas').href = 'kirim.html#' + encode({ to: gift.from || 'Teman', from: gift.to, msg: '', occ: gift.occ, pal: gift.pal, song: gift.song });
-if (!gift.from) $('balas').textContent = 'Bikin buat teman';
 if (new URLSearchParams(location.search).has('lihat')) { // the sender is only having a look
-  $('balas').href = $('pulang').href = 'kirim.html'; $('balas').textContent = 'Bikin linknya'; $('pulang').hidden = false;
+  $('balas').hidden = $('pulang').hidden = false;
 }
 const fit = () => { // the paper label: as few lines as still give big letters, three at most
   const t = $('untuk'), d = $('dari'), room = 138, w = gift.to.split(' '), lebar = (e) => e.getComputedTextLength(), kata = (a, b) => w.slice(a, b).join(' ');

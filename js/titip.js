@@ -37,11 +37,11 @@ export async function urai(bytes) {
 // ---- lock and store ----
 const NOL = new Uint8Array(12); // every key locks one photo only, so the counter may start at zero
 const gembok = (k, guna) => crypto.subtle.importKey('raw', k, 'AES-GCM', false, [guna]);
-async function minta(url, opsi, detik) { const h = new AbortController(), t = setTimeout(() => h.abort(), detik * 1000); try { const r = await fetch(url, { ...opsi, signal: h.signal, credentials: 'omit', referrerPolicy: 'no-referrer' }); return [r, r.ok ? await r.arrayBuffer() : null]; } finally { clearTimeout(t); } }
+async function minta(url, opsi, detik) { const h = new AbortController(), t = setTimeout(() => h.abort(), detik * 1000); try { const r = await fetch(url, { ...opsi, signal: h.signal, credentials: 'same-origin', referrerPolicy: 'no-referrer' }); return [r, r.ok ? await r.arrayBuffer() : null]; } finally { clearTimeout(t); } }
 // locks and stores; gives the word that goes into the link: 12 letters for the place, 22 for the key
 export async function titip(bytes) {
   if (!globalThis.crypto?.subtle) throw new Error('https'); const k = crypto.getRandomValues(new Uint8Array(16)), isi = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: NOL }, await gembok(k, 'encrypt'), bytes);
-  const [r, b] = await minta(API, { method: 'POST', headers: { 'content-type': 'application/octet-stream', 'x-nyala': '1' }, body: isi }, 40); if (!b) throw new Error('titip ' + r.status);
+  const [r, b] = await minta(API, { method: 'POST', headers: { 'content-type': 'application/octet-stream', 'x-nyala': '1' }, body: isi }, 40); if (!b) throw new Error(r.status === 401 ? 'kunci' : 'titip ' + r.status);
   const { id } = JSON.parse(new TextDecoder().decode(b)); if (!/^[\w-]{12}$/.test(id)) throw new Error('id'); return id + b64(k);
 }
 // throws 'hilang' when the 30 days are over

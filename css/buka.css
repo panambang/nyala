@@ -19,6 +19,7 @@
 #habis>*{pointer-events:auto}#habis p{pointer-events:none}
 #penutup{font-size:clamp(25px,7vw,36px)}
 #habis .hint{margin:8px 0 18px;color:#e9d9b3}
+#balas[hidden]+#ulang{background:var(--merah);color:#fff;box-shadow:0 4px 0 var(--merah-tua)}#balas[hidden]+#ulang:active{box-shadow:0 0 0 var(--merah-tua)}
 .aksi{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 /* a long wish: a letter on the same paper as the label. It scrolls by itself, the sky stays in view */
 .ada-surat #kutip{box-sizing:border-box;width:min(100%,480px);max-width:none;max-height:min(48svh,430px);margin:14px auto 18px;padding:18px 20px 14px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;pointer-events:auto;text-align:left;background:#fff2d2;border:3px solid #d91e18;outline:4px solid #fff2d2;border-radius:3px;box-shadow:0 16px 40px 4px rgb(0 0 0/.55);scrollbar-width:thin;scrollbar-color:#d9a441 #f3e0b2;rotate:-.6deg}

@@ -6,7 +6,7 @@ Fireworks and firecrackers, on your phone. Five small web toys, in casual Indone
 
 - **Lukis cahaya**: lean the phone against a glass, write in the air with a sparkler or a torch, and the line of light stays on the screen. Then a flash, everybody poses, and you get a photo and a short video. Without a camera you can draw in the sky with your fingers.
 - **Foto jadi kembang api**: take a photo together and your faces appear in the sky, drawn by 20,000 sparks. The page then makes a short MP4 to share.
-- **Kembang api nama**: write a name and a wish, add a photo if you like, send the link, and all of it bursts over the city as fireworks.
+- **Kembang api nama**: open the link you got, light the fuse, and your name, the wish and the photo burst over the city as fireworks. (Making these gifts is private for now.)
 - **Hitung mundur bareng**: everyone who opens the link sees the same countdown, and all phones go off at the same moment. Put up to six phones side by side and they become one long sky.
 - **Siapa meledak?**: everyone puts a finger on one phone, the fuses burn, and one of them goes off.
 
